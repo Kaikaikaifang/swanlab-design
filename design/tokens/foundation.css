@@ -1,0 +1,360 @@
+/* SwanLab Design Tokens — foundation.css
+ * Auto-generated from tokens.json (DTCG)
+ * Do not edit by hand — run `pnpm tokens:build` to regenerate
+ */
+
+:root {
+  /* ── Brand ──────────────────────────────────────────────────── */
+  --sl-brand-50:  #f5f3ff;
+  --sl-brand-100: #ede9fe;
+  --sl-brand-200: #ddd6fe;
+  --sl-brand-300: #c4b5fd;
+  --sl-brand-400: #a78bfa;
+  --sl-brand-500: #8b5cf6;
+  --sl-brand-600: #7c3aed;
+  --sl-brand-700: #6d28d9;
+  --sl-brand-800: #5b21b6;
+  --sl-brand-900: #4c1d95;
+  --sl-brand-950: #2e1065;
+
+  /* ── Neutral ─────────────────────────────────────────────────── */
+  --sl-neutral-50:  #f8fafc;
+  --sl-neutral-100: #f1f5f9;
+  --sl-neutral-200: #e2e8f0;
+  --sl-neutral-300: #cbd5e1;
+  --sl-neutral-400: #94a3b8;
+  --sl-neutral-500: #64748b;
+  --sl-neutral-600: #475569;
+  --sl-neutral-700: #334155;
+  --sl-neutral-800: #1e293b;
+  --sl-neutral-900: #0f172a;
+  --sl-neutral-950: #020617;
+
+  /* ── Palette — Blue ──────────────────────────────────────────── */
+  --sl-blue-50:  #eff6ff;
+  --sl-blue-100: #dbeafe;
+  --sl-blue-200: #bfdbfe;
+  --sl-blue-300: #93c5fd;
+  --sl-blue-400: #60a5fa;
+  --sl-blue-500: #3b82f6;
+  --sl-blue-600: #2563eb;
+  --sl-blue-700: #1d4ed8;
+  --sl-blue-800: #1e40af;
+  --sl-blue-900: #1e3a8a;
+
+  /* ── Palette — Emerald ───────────────────────────────────────── */
+  --sl-emerald-50:  #ecfdf5;
+  --sl-emerald-100: #d1fae5;
+  --sl-emerald-200: #a7f3d0;
+  --sl-emerald-300: #6ee7b7;
+  --sl-emerald-400: #34d399;
+  --sl-emerald-500: #10b981;
+  --sl-emerald-600: #059669;
+  --sl-emerald-700: #047857;
+  --sl-emerald-800: #065f46;
+  --sl-emerald-900: #064e3b;
+
+  /* ── Palette — Red ───────────────────────────────────────────── */
+  --sl-red-50:  #fef2f2;
+  --sl-red-100: #fee2e2;
+  --sl-red-200: #fecaca;
+  --sl-red-300: #fca5a5;
+  --sl-red-400: #f87171;
+  --sl-red-500: #ef4444;
+  --sl-red-600: #dc2626;
+  --sl-red-700: #b91c1c;
+  --sl-red-800: #991b1b;
+  --sl-red-900: #7f1d1d;
+
+  /* ── Palette — Amber ─────────────────────────────────────────── */
+  --sl-amber-50:  #fffbeb;
+  --sl-amber-100: #fef3c7;
+  --sl-amber-200: #fde68a;
+  --sl-amber-300: #fcd34d;
+  --sl-amber-400: #fbbf24;
+  --sl-amber-500: #f59e0b;
+  --sl-amber-600: #d97706;
+  --sl-amber-700: #b45309;
+  --sl-amber-800: #92400e;
+  --sl-amber-900: #78350f;
+
+  /* ── Status — Running ────────────────────────────────────────── */
+  --sl-status-running-bg:     #dbeafe;
+  --sl-status-running-text:   #1d4ed8;
+  --sl-status-running-border: #93c5fd;
+  --sl-status-running-icon:   #3b82f6;
+
+  /* ── Status — Finished ───────────────────────────────────────── */
+  --sl-status-finished-bg:     #d1fae5;
+  --sl-status-finished-text:   #047857;
+  --sl-status-finished-border: #6ee7b7;
+  --sl-status-finished-icon:   #10b981;
+
+  /* ── Status — Crashed ────────────────────────────────────────── */
+  --sl-status-crashed-bg:     #fee2e2;
+  --sl-status-crashed-text:   #b91c1c;
+  --sl-status-crashed-border: #fca5a5;
+  --sl-status-crashed-icon:   #ef4444;
+
+  /* ── Status — Stopped (by user) ──────────────────────────────── */
+  --sl-status-stopped-bg:     #fef3c7;
+  --sl-status-stopped-text:   #b45309;
+  --sl-status-stopped-border: #fcd34d;
+  --sl-status-stopped-icon:   #f59e0b;
+
+  /* ── Status — Archived ───────────────────────────────────────── */
+  --sl-status-archived-bg:     #f1f5f9;
+  --sl-status-archived-text:   #475569;
+  --sl-status-archived-border: #cbd5e1;
+  --sl-status-archived-icon:   #94a3b8;
+
+  /* ── Status — Pending ────────────────────────────────────────── */
+  --sl-status-pending-bg:     #f1f5f9;
+  --sl-status-pending-text:   #475569;
+  --sl-status-pending-border: #cbd5e1;
+  --sl-status-pending-icon:   #94a3b8;
+
+  /* ── Status — Deleted ────────────────────────────────────────── */
+  --sl-status-deleted-bg:     #f8fafc;
+  --sl-status-deleted-text:   #64748b;
+  --sl-status-deleted-border: #e2e8f0;
+  --sl-status-deleted-icon:   #cbd5e1;
+
+  /* ── Status — Failed (Eval) ──────────────────────────────────── */
+  --sl-status-failed-bg:     #fee2e2;
+  --sl-status-failed-text:   #b91c1c;
+  --sl-status-failed-border: #fca5a5;
+  --sl-status-failed-icon:   #ef4444;
+
+  /* ── Semantic — Surface ──────────────────────────────────────── */
+  --sl-surface-default: #ffffff;
+  --sl-surface-raised:  #f8fafc;
+  --sl-surface-overlay: #ffffff;
+  --sl-surface-inset:   #f1f5f9;
+
+  /* ── Semantic — Text ─────────────────────────────────────────── */
+  --sl-text-default:  #0f172a;
+  --sl-text-muted:    #64748b;
+  --sl-text-disabled: #94a3b8;
+  --sl-text-inverse:  #ffffff;
+
+  /* ── Semantic — Border ───────────────────────────────────────── */
+  --sl-border-default: #e2e8f0;
+  --sl-border-strong:  #94a3b8;
+  --sl-border-subtle:  #f1f5f9;
+
+  /* ── Semantic — Interactive ──────────────────────────────────── */
+  --sl-interactive-primary-bg:       #7c3aed;
+  --sl-interactive-primary-text:     #ffffff;
+  --sl-interactive-primary-border:   #6d28d9;
+  --sl-interactive-secondary-bg:     #f1f5f9;
+  --sl-interactive-secondary-text:   #334155;
+  --sl-interactive-secondary-border: #cbd5e1;
+  --sl-interactive-ghost-bg:         transparent;
+  --sl-interactive-ghost-text:       #334155;
+  --sl-interactive-ghost-border:     transparent;
+  --sl-interactive-danger-bg:        #ef4444;
+  --sl-interactive-danger-text:      #ffffff;
+  --sl-interactive-danger-border:    #dc2626;
+
+  /* ── Data Freshness ──────────────────────────────────────────── */
+  --sl-freshness-live-bg:       #d1fae5;
+  --sl-freshness-live-text:     #047857;
+  --sl-freshness-live-icon:     #10b981;
+  --sl-freshness-updating-bg:   #dbeafe;
+  --sl-freshness-updating-text: #1d4ed8;
+  --sl-freshness-updating-icon: #3b82f6;
+  --sl-freshness-stale-bg:      #f1f5f9;
+  --sl-freshness-stale-text:    #64748b;
+  --sl-freshness-stale-icon:    #94a3b8;
+
+  /* ── Typography — Font Family ────────────────────────────────── */
+  --sl-font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* ── Typography — Font Size ──────────────────────────────────── */
+  --sl-text-xs:   12px;
+  --sl-text-sm:   14px;
+  --sl-text-base: 16px;
+  --sl-text-lg:   18px;
+  --sl-text-xl:   20px;
+  --sl-text-2xl:  24px;
+  --sl-text-3xl:  28px;
+  --sl-text-4xl:  32px;
+  --sl-text-5xl:  36px;
+
+  /* ── Typography — Font Weight ────────────────────────────────── */
+  --sl-weight-normal:   400;
+  --sl-weight-medium:   500;
+  --sl-weight-semibold: 600;
+  --sl-weight-bold:     700;
+
+  /* ── Typography — Line Height ────────────────────────────────── */
+  --sl-leading-tight:   1.25;
+  --sl-leading-snug:    1.375;
+  --sl-leading-normal:  1.5;
+  --sl-leading-relaxed: 1.625;
+
+  /* ── Typography — Letter Spacing ─────────────────────────────── */
+  --sl-tracking-tight:  -0.025em;
+  --sl-tracking-normal:  0em;
+  --sl-tracking-wide:    0.025em;
+
+  /* ── Spacing ─────────────────────────────────────────────────── */
+  --sl-space-0:   0px;
+  --sl-space-0-5: 2px;
+  --sl-space-1:   4px;
+  --sl-space-1-5: 6px;
+  --sl-space-2:   8px;
+  --sl-space-3:   12px;
+  --sl-space-4:   16px;
+  --sl-space-5:   20px;
+  --sl-space-6:   24px;
+  --sl-space-8:   32px;
+  --sl-space-10:  40px;
+  --sl-space-12:  48px;
+  --sl-space-16:  64px;
+  --sl-space-20:  80px;
+  --sl-space-24:  96px;
+
+  /* ── Border Radius ───────────────────────────────────────────── */
+  --sl-radius-none: 0px;
+  --sl-radius-sm:   2px;
+  --sl-radius-md:   6px;
+  --sl-radius-lg:   8px;
+  --sl-radius-xl:   12px;
+  --sl-radius-full: 9999px;
+
+  /* ── Shadow ──────────────────────────────────────────────────── */
+  --sl-shadow-none: none;
+  --sl-shadow-sm:   0 1px 2px 0 rgba(0,0,0,0.05);
+  --sl-shadow-md:   0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -1px rgba(0,0,0,0.06);
+  --sl-shadow-lg:   0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.05);
+  --sl-shadow-xl:   0 20px 25px -5px rgba(0,0,0,0.1), 0 10px 10px -5px rgba(0,0,0,0.04);
+
+  /* ── Transition — Duration ───────────────────────────────────── */
+  --sl-duration-fast:   100ms;
+  --sl-duration-base:   150ms;
+  --sl-duration-slow:   250ms;
+  --sl-duration-slower: 350ms;
+
+  /* ── Transition — Easing ─────────────────────────────────────── */
+  --sl-ease-in:      cubic-bezier(0.4, 0, 1, 1);
+  --sl-ease-out:     cubic-bezier(0, 0, 0.2, 1);
+  --sl-ease-in-out:  cubic-bezier(0.4, 0, 0.2, 1);
+  --sl-ease-spring:  cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ── Z-Index ─────────────────────────────────────────────────── */
+  --sl-z-base:     0;
+  --sl-z-dropdown: 1000;
+  --sl-z-sticky:   1100;
+  --sl-z-overlay:  1200;
+  --sl-z-modal:    1300;
+  --sl-z-popover:  1400;
+  --sl-z-toast:    1500;
+  --sl-z-tooltip:  1600;
+
+  /* ── Chart ───────────────────────────────────────────────────── */
+  --sl-chart-series-1: #7c3aed;
+  --sl-chart-series-2: #3b82f6;
+  --sl-chart-series-3: #10b981;
+  --sl-chart-series-4: #f59e0b;
+  --sl-chart-series-5: #ef4444;
+  --sl-chart-series-6: #ec4899;
+  --sl-chart-series-7: #06b6d4;
+  --sl-chart-series-8: #84cc16;
+  --sl-chart-grid-line:   #e2e8f0;
+  --sl-chart-axis-label:  #64748b;
+  --sl-chart-tooltip-bg:  #1e293b;
+}
+
+/* ── Dark Mode Overrides (semantic tokens only) ─────────────────── */
+[data-theme="dark"] {
+  /* Surface */
+  --sl-surface-default: #0f172a;
+  --sl-surface-raised:  #1e293b;
+  --sl-surface-overlay: #1e293b;
+  --sl-surface-inset:   #0a1021;
+
+  /* Text */
+  --sl-text-default:  #f1f5f9;
+  --sl-text-muted:    #94a3b8;
+  --sl-text-disabled: #475569;
+  --sl-text-inverse:  #0f172a;
+
+  /* Border */
+  --sl-border-default: #334155;
+  --sl-border-strong:  #64748b;
+  --sl-border-subtle:  #1e293b;
+
+  /* Interactive */
+  --sl-interactive-primary-bg:       #8b5cf6;
+  --sl-interactive-primary-text:     #ffffff;
+  --sl-interactive-primary-border:   #7c3aed;
+  --sl-interactive-secondary-bg:     #1e293b;
+  --sl-interactive-secondary-text:   #e2e8f0;
+  --sl-interactive-secondary-border: #334155;
+  --sl-interactive-ghost-bg:         transparent;
+  --sl-interactive-ghost-text:       #e2e8f0;
+  --sl-interactive-ghost-border:     transparent;
+  --sl-interactive-danger-bg:        #dc2626;
+  --sl-interactive-danger-text:      #ffffff;
+  --sl-interactive-danger-border:    #b91c1c;
+
+  /* Freshness */
+  --sl-freshness-live-bg:       #064e3b;
+  --sl-freshness-live-text:     #6ee7b7;
+  --sl-freshness-live-icon:     #34d399;
+  --sl-freshness-updating-bg:   #1e3a8a;
+  --sl-freshness-updating-text: #93c5fd;
+  --sl-freshness-updating-icon: #60a5fa;
+  --sl-freshness-stale-bg:      #1e293b;
+  --sl-freshness-stale-text:    #94a3b8;
+  --sl-freshness-stale-icon:    #64748b;
+
+  /* Status — dark adjustments (bg becomes dark tint, text becomes light) */
+  --sl-status-running-bg:     #1e3a8a;
+  --sl-status-running-text:   #93c5fd;
+  --sl-status-running-border: #1d4ed8;
+  --sl-status-running-icon:   #60a5fa;
+
+  --sl-status-finished-bg:     #064e3b;
+  --sl-status-finished-text:   #6ee7b7;
+  --sl-status-finished-border: #047857;
+  --sl-status-finished-icon:   #34d399;
+
+  --sl-status-crashed-bg:     #7f1d1d;
+  --sl-status-crashed-text:   #fca5a5;
+  --sl-status-crashed-border: #b91c1c;
+  --sl-status-crashed-icon:   #f87171;
+
+  --sl-status-stopped-bg:     #78350f;
+  --sl-status-stopped-text:   #fcd34d;
+  --sl-status-stopped-border: #b45309;
+  --sl-status-stopped-icon:   #fbbf24;
+
+  --sl-status-archived-bg:     #1e293b;
+  --sl-status-archived-text:   #94a3b8;
+  --sl-status-archived-border: #334155;
+  --sl-status-archived-icon:   #64748b;
+
+  --sl-status-pending-bg:     #1e293b;
+  --sl-status-pending-text:   #94a3b8;
+  --sl-status-pending-border: #334155;
+  --sl-status-pending-icon:   #64748b;
+
+  --sl-status-deleted-bg:     #0f172a;
+  --sl-status-deleted-text:   #64748b;
+  --sl-status-deleted-border: #1e293b;
+  --sl-status-deleted-icon:   #334155;
+
+  --sl-status-failed-bg:     #7f1d1d;
+  --sl-status-failed-text:   #fca5a5;
+  --sl-status-failed-border: #b91c1c;
+  --sl-status-failed-icon:   #f87171;
+
+  /* Chart */
+  --sl-chart-grid-line:  #334155;
+  --sl-chart-axis-label: #94a3b8;
+  --sl-chart-tooltip-bg: #0f172a;
+}

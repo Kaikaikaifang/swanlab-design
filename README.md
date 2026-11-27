@@ -1,0 +1,127 @@
+# swanlab-design
+
+The design system for [SwanLab](https://github.com/SwanHubX/SwanLab) — design tokens, component guidelines, and foundations documentation for Web, Mobile, and Desktop platforms.
+
+---
+
+## What this is
+
+This repository is the single source of truth for SwanLab's product experience layer:
+
+- **Design tokens** in DTCG format, consumed as CSS custom properties or via the UnoCSS preset
+- **Foundations documents** that define data-scale constraints, object lifecycle state machines, and information architecture
+- **Component guidelines** that specify how every UI component must behave across its full state surface
+
+All component and page designs across SwanLab's three platforms must conform to the constraints in this repository.
+
+---
+
+## Repository structure
+
+```
+swanlab-design/
+├── design/
+│   ├── tokens/
+│   │   ├── tokens.json        # DTCG source of truth for all design tokens
+│   │   ├── foundation.css     # CSS custom properties (--sl-*) generated from tokens.json
+│   │   └── uno-preset.ts      # UnoCSS preset: presetSwanLab()
+│   ├── foundations/
+│   │   ├── README.md          # Foundations overview and usage guide
+│   │   ├── data-scale.md      # Pagination principles, data contract forms, known violations
+│   │   ├── state-machines.md  # Experiment/Eval lifecycle, FreshnessIndicator, cross-state rules
+│   │   └── information-architecture.md  # Object hierarchy, navigation models, task mapping
+│   └── components/
+│       └── README.md          # Component taxonomy, contracts, StatusBadge/Pagination/Chart specs
+├── docs/
+│   └── index.md               # Documentation site index and quick-reference
+└── README.md                  # This file
+```
+
+---
+
+## Getting started
+
+```bash
+pnpm install
+pnpm tokens:build   # Regenerates foundation.css from tokens.json
+```
+
+---
+
+## Token usage
+
+### CSS custom properties
+
+Import `foundation.css` once at your app root:
+
+```ts
+import '@swanlab/design/tokens/foundation.css'
+```
+
+Then use the `--sl-*` variables in your styles:
+
+```css
+.my-badge {
+  background-color: var(--sl-status-running-bg);
+  color: var(--sl-status-running-text);
+  border: 1px solid var(--sl-status-running-border);
+}
+```
+
+Dark mode is handled automatically via `[data-theme="dark"]` on the `<html>` element.
+
+### UnoCSS preset
+
+Add `presetSwanLab()` to your UnoCSS config:
+
+```ts
+// uno.config.ts
+import { defineConfig, presetUno } from 'unocss'
+import presetSwanLab from '@swanlab/design/tokens/uno-preset'
+
+export default defineConfig({
+  presets: [presetUno(), presetSwanLab()],
+})
+```
+
+Then use the design-system shortcuts in your markup:
+
+```html
+<!-- Status badge -->
+<span class="sl-status-running rounded-full px-2 py-0.5 text-sm font-medium">
+  Running
+</span>
+
+<!-- Surface -->
+<div class="sl-surface-raised shadow-md rounded-lg p-4">...</div>
+
+<!-- Data freshness -->
+<span class="sl-freshness-live rounded-full px-2 py-0.5 text-xs">实时</span>
+
+<!-- Chart series color -->
+<circle class="sl-chart-series-1" />
+```
+
+---
+
+## Key constraints at a glance
+
+- **No full-load.** Every list interface assumes large data. Pagination is the default, not the exception. See [data-scale.md](design/foundations/data-scale.md).
+- **`FINISHED` is the only success state.** `CRASHED` and `FAILED` must always surface an error summary — a colored badge alone is not sufficient. See [state-machines.md](design/foundations/state-machines.md).
+- **Three platforms, three jobs.** Web is the full workbench. Mobile is a monitor (two tabs). Desktop is Web plus OS integration. No feature parity across platforms. See [information-architecture.md](design/foundations/information-architecture.md).
+
+---
+
+## Design phases
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 0a | Product experience architecture (roles, tasks, IA, state machines, data constraints) | ✅ Confirmed 2026-11-27 |
+| 0b | Token layer + foundations documentation + component guidelines skeleton | 🔄 In progress |
+| 0c | Scenario-driven validation — first scenario: researcher finds experiments worth comparing | ⏳ Pending 0b |
+
+---
+
+## Contributing
+
+Read the [documentation index](docs/index.md) before making changes. For component additions, follow the component contract in [design/components/README.md](design/components/README.md). Token changes go in `tokens.json` first; run `pnpm tokens:build` to propagate to `foundation.css`.
