@@ -1,6 +1,8 @@
 import * as React from 'react'
 import type { MetricSeries } from '@swanlab/core'
 
+import styles from './ChartPanel.module.css'
+
 // ── Types ──────────────────────────────────────────────────────────────────
 
 export interface ChartPanelProps {
@@ -22,9 +24,8 @@ export interface ChartPanelProps {
  * ChartPanel — shell container for metric charts.
  *
  * Phase 1b scope: validated token consumption + correct slot structure.
- * The chart canvas (`children`) is provided by the consuming app
- * (e.g. a Recharts / ECharts component). When no children are supplied
- * the panel renders a placeholder so layout can be validated.
+ * The chart canvas (`children`) is provided by the consuming app.
+ * When no children are supplied the panel renders a placeholder.
  */
 export function ChartPanel({
   title,
@@ -34,57 +35,35 @@ export function ChartPanel({
   className = '',
   children,
 }: ChartPanelProps) {
-  const wrapCls = [
-    'flex flex-col rounded-lg border border-[var(--sl-border-default)]',
-    'bg-[var(--sl-surface-raised)] overflow-hidden',
-    className,
-  ]
-    .filter(Boolean)
-    .join(' ')
+  const panelCls = [styles.panel, className].filter(Boolean).join(' ')
 
   return (
-    <section className={wrapCls} aria-label={title}>
+    <section className={panelCls} aria-label={title}>
       {/* ── Header ── */}
-      <header className="flex items-center justify-between px-4 py-3 border-b border-[var(--sl-border-subtle)]">
-        <h3 className="text-sm font-semibold text-[var(--sl-text-default)] truncate">
-          {title}
-        </h3>
+      <header className={styles.header}>
+        <h3 className={styles.title}>{title}</h3>
         {series.length > 0 && (
-          <span className="text-xs text-[var(--sl-text-muted)] shrink-0 ml-2">
-            {series.length} 条曲线
-          </span>
+          <span className={styles.seriesCount}>{series.length} 条曲线</span>
         )}
       </header>
 
       {/* ── Body ── */}
-      <div className="relative flex-1 min-h-[180px]">
+      <div className={styles.body}>
         {loading && (
-          <div
-            className="absolute inset-0 flex items-center justify-center bg-[var(--sl-surface-raised)]/80 z-10"
-            aria-live="polite"
-            aria-label="加载中"
-          >
-            <span
-              aria-hidden="true"
-              className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--sl-brand-500)] border-t-transparent"
-            />
+          <div className={styles.loadingOverlay} aria-live="polite" aria-label="加载中">
+            <span aria-hidden="true" className={styles.spinner} />
           </div>
         )}
 
         {error && !loading && (
-          <div
-            className="absolute inset-0 flex items-center justify-center p-4"
-            role="alert"
-          >
-            <p className="text-sm text-[var(--sl-status-crashed-text)] text-center">
-              {error}
-            </p>
+          <div className={styles.errorMessage} role="alert">
+            <p className={styles.errorText}>{error}</p>
           </div>
         )}
 
         {!loading && !error && !children && (
-          <div className="absolute inset-0 flex items-center justify-center">
-            <p className="text-xs text-[var(--sl-text-disabled)]">暂无数据</p>
+          <div className={styles.emptyMessage}>
+            <p className={styles.emptyText}>暂无数据</p>
           </div>
         )}
 
