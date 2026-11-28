@@ -12,14 +12,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./styles": "./dist/index.css"
   },
   "files": [
-    "dist"
+    "dist",
+    "!dist/*.tsbuildinfo"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm,cjs --dts --clean --external react --external react-dom",
-    "dev": "tsup src/index.ts --format esm,cjs --dts --watch --external react --external react-dom",
+    "build":     "tsup",
+    "dev":       "tsup --watch",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
