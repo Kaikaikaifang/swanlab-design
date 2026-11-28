@@ -56,5 +56,8 @@ jobs:
       - name: Typecheck @swanlab/core
         run: pnpm --filter @swanlab/core typecheck
 
+      - name: Build @swanlab/core (generates dist/ for ui typecheck)
+        run: pnpm --filter @swanlab/core build
+
       - name: Typecheck @swanlab/ui
         run: pnpm --filter @swanlab/ui typecheck
