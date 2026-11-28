@@ -173,6 +173,7 @@
   --sl-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* ── Typography — Font Size ──────────────────────────────────── */
+  --sl-text-2xs:  10px;
   --sl-text-xs:   12px;
   --sl-text-sm:   14px;
   --sl-text-base: 16px;
@@ -257,15 +258,27 @@
   /* ── Chart ───────────────────────────────────────────────────── */
   --sl-chart-series-1: #7c3aed;
   --sl-chart-series-2: #3b82f6;
-  --sl-chart-series-3: #10b981;
-  --sl-chart-series-4: #f59e0b;
+  --sl-chart-series-3: #059669;
+  --sl-chart-series-4: #d97706;
   --sl-chart-series-5: #ef4444;
   --sl-chart-series-6: #ec4899;
-  --sl-chart-series-7: #06b6d4;
-  --sl-chart-series-8: #84cc16;
+  --sl-chart-series-7: #0891b2;
+  --sl-chart-series-8: #65a30d;
   --sl-chart-grid-line:   #e2e8f0;
   --sl-chart-axis-label:  #64748b;
   --sl-chart-tooltip-bg:  #1e293b;
+
+  /* ── Semantic — Warning ──────────────────────────────────────────── */
+  --sl-semantic-warning-bg:     #fef3c7;
+  --sl-semantic-warning-text:   #b45309;
+  --sl-semantic-warning-border: #fcd34d;
+  --sl-semantic-warning-icon:   #f59e0b;
+
+  /* ── Semantic — Info ─────────────────────────────────────────────── */
+  --sl-semantic-info-bg:     #dbeafe;
+  --sl-semantic-info-text:   #1d4ed8;
+  --sl-semantic-info-border: #93c5fd;
+  --sl-semantic-info-icon:   #3b82f6;
 }
 
 /* ── Dark Mode Overrides (semantic tokens only) ─────────────────── */
@@ -353,8 +366,22 @@
   --sl-status-failed-border: #b91c1c;
   --sl-status-failed-icon:   #f87171;
 
+  /* chart series: series-1 has a dark-mode override; series 2–8 are stable */
+
   /* Chart */
-  --sl-chart-grid-line:  #334155;
+  --sl-chart-series-1: #a78bfa;  /* violet-400: contrast 7.3:1 on #0f172a */
   --sl-chart-axis-label: #94a3b8;
   --sl-chart-tooltip-bg: #0f172a;
+
+  /* ── Semantic — Warning (dark) ───────────────────────────────────── */
+  --sl-semantic-warning-bg:     #78350f;
+  --sl-semantic-warning-text:   #fcd34d;
+  --sl-semantic-warning-border: #b45309;
+  --sl-semantic-warning-icon:   #fbbf24;
+
+  /* ── Semantic — Info (dark) ──────────────────────────────────────── */
+  --sl-semantic-info-bg:     #1e3a8a;
+  --sl-semantic-info-text:   #93c5fd;
+  --sl-semantic-info-border: #1d4ed8;
+  --sl-semantic-info-icon:   #60a5fa;
 }
