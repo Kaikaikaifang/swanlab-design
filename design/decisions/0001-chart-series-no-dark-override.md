@@ -39,14 +39,16 @@ The decision requires that all 8 series colors meet **WCAG 2.2 SC 1.4.11 (Non-te
 
 | Series | Light bg | Dark bg | Action taken |
 |--------|---------|---------|-------------|
-| 1 | 5.70:1 ✅ | 3.13:1 ⚠️ → 7.3:1 ✅ | Dark override to `#a78bfa` |
-| 2 | 3.68:1 ✅ | 4.85:1 ✅ | None |
-| 3 | 3.77:1 ✅ (after fix) | 4.74:1 ✅ | Base color changed `#10b981` → `#059669` |
-| 4 | 3.19:1 ✅ (after fix) | 5.60:1 ✅ | Base color changed `#f59e0b` → `#d97706` |
-| 5 | 3.76:1 ✅ | 4.74:1 ✅ | None |
-| 6 | 3.53:1 ✅ | 5.06:1 ✅ | None |
-| 7 | 3.68:1 ✅ (after fix) | 4.85:1 ✅ | Base color changed `#06b6d4` → `#0891b2` |
-| 8 | 3.09:1 ✅ (after fix) | 5.78:1 ✅ | Base color changed `#84cc16` → `#65a30d` |
+| 1 | 5.45:1 ✅ | 3.13:1 ⚠️ → 5.38:1 ✅ (plot) | Dark override to `#a78bfa` |
+| 2 | 3.52:1 ✅ | 3.98:1 ✅ | None |
+| 3 | 3.60:1 ✅ (after fix) | 3.88:1 ✅ | Base color changed `#10b981` → `#059669` |
+| 4 | 3.04:1 ✅ (after fix) | 4.59:1 ✅ | Base color changed `#f59e0b` → `#d97706` |
+| 5 | 3.60:1 ✅ | 3.89:1 ✅ | None |
+| 6 | 3.37:1 ✅ | 4.15:1 ✅ | None |
+| 7 | 3.52:1 ✅ (after fix) | 3.97:1 ✅ | Base color changed `#06b6d4` → `#0891b2` |
+| 8 | 4.77:1 ✅ (after fix) | 9.70:1 ✅ (plot) | Base `#84cc16` → `#4d7c0f`, dark ext `#a3e635` |
+
+Contrast is measured against the **actual plot-area backgrounds**: `--sl-surface-raised` (`#f8fafc` light / `#1e293b` dark), not pure `#ffffff`/`#0f172a`. Series-1 and series-8 carry dark-mode extensions (`#a78bfa`, `#a3e635`) because a single value cannot satisfy 3:1 on both plot backgrounds. All other series use one shared value.
 
 Fixing series 3, 4, 7, 8 to darker palette steps (−600 instead of −500) achieves contrast on both backgrounds without requiring per-theme overrides.
 

@@ -263,7 +263,7 @@
   --sl-chart-series-5: #ef4444;
   --sl-chart-series-6: #ec4899;
   --sl-chart-series-7: #0891b2;
-  --sl-chart-series-8: #65a30d;
+  --sl-chart-series-8: #4d7c0f;
   --sl-chart-grid-line:   #e2e8f0;
   --sl-chart-axis-label:  #64748b;
   --sl-chart-tooltip-bg:  #1e293b;
@@ -369,7 +369,8 @@
   /* chart series: series-1 has a dark-mode override; series 2–8 are stable */
 
   /* Chart */
-  --sl-chart-series-1: #a78bfa;  /* violet-400: contrast 7.3:1 on #0f172a */
+  --sl-chart-series-1: #a78bfa;  /* violet-400: contrast 6.56:1 on #0f172a, 5.38:1 on #1e293b */
+  --sl-chart-series-8: #a3e635;  /* lime-400: contrast 9.70:1 on #1e293b */
   --sl-chart-axis-label: #94a3b8;
   --sl-chart-tooltip-bg: #0f172a;
 
