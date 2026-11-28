@@ -1,0 +1,16 @@
+{
+  "name": "@swanlab/design",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "SwanLab design system — tokens, foundations, component guidelines",
+  "scripts": {
+    "tokens:build":    "node scripts/build-tokens.mjs",
+    "tokens:check":    "node scripts/build-tokens.mjs --check",
+    "tokens:contrast": "node scripts/build-tokens.mjs --contrast-only"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
