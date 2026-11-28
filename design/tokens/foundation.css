@@ -162,7 +162,7 @@
   --sl-chart-series-5: #ef4444;
   --sl-chart-series-6: #ec4899;
   --sl-chart-series-7: #0891b2;
-  --sl-chart-series-8: #4d7c0f;
+  --sl-chart-series-8: #65a30d;
   --sl-chart-grid-line: #e2e8f0;
   --sl-chart-axis-label: #64748b;
   --sl-chart-tooltip-bg: #1e293b;
@@ -340,7 +340,6 @@
 
   /* Chart */
   --sl-chart-series-1: #a78bfa;
-  --sl-chart-series-8: #a3e635;
   --sl-chart-axis-label: #94a3b8;
   --sl-chart-tooltip-bg: #0f172a;
 
