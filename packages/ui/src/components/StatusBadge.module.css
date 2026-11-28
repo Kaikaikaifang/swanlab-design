@@ -1,0 +1,68 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  border: 1px solid;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.icon {
+  font-size: 0.65em;
+  line-height: 1;
+  display: inline-flex;
+}
+
+/* ── Status variants ── */
+
+.running {
+  background-color: var(--sl-status-running-bg);
+  color: var(--sl-status-running-text);
+  border-color: var(--sl-status-running-border);
+}
+
+.finished {
+  background-color: var(--sl-status-finished-bg);
+  color: var(--sl-status-finished-text);
+  border-color: var(--sl-status-finished-border);
+}
+
+.crashed {
+  background-color: var(--sl-status-crashed-bg);
+  color: var(--sl-status-crashed-text);
+  border-color: var(--sl-status-crashed-border);
+}
+
+.stopped {
+  background-color: var(--sl-status-stopped-bg);
+  color: var(--sl-status-stopped-text);
+  border-color: var(--sl-status-stopped-border);
+}
+
+.archived {
+  background-color: var(--sl-status-archived-bg);
+  color: var(--sl-status-archived-text);
+  border-color: var(--sl-status-archived-border);
+}
+
+.pending {
+  background-color: var(--sl-status-pending-bg);
+  color: var(--sl-status-pending-text);
+  border-color: var(--sl-status-pending-border);
+}
+
+.deleted {
+  background-color: var(--sl-status-deleted-bg);
+  color: var(--sl-status-deleted-text);
+  border-color: var(--sl-status-deleted-border);
+}
+
+.failed {
+  background-color: var(--sl-status-failed-bg);
+  color: var(--sl-status-failed-text);
+  border-color: var(--sl-status-failed-border);
+}
