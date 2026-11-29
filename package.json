@@ -7,7 +7,9 @@
   "scripts": {
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node scripts/build-tokens.mjs --check",
-    "tokens:contrast": "node scripts/build-tokens.mjs --contrast-only"
+    "tokens:contrast": "node scripts/build-tokens.mjs --contrast-only",
+    "tokens:build:rn": "node scripts/build-tokens-rn.mjs",
+    "tokens:check:rn": "node scripts/build-tokens-rn.mjs --check"
   },
   "engines": {
     "node": ">=20.0.0",
