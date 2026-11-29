@@ -33,6 +33,9 @@ jobs:
       - name: Check chart series contrast (WCAG 3:1)
         run: pnpm tokens:contrast
 
+      - name: Check RN theme in sync
+        run: pnpm tokens:check:rn
+
   typecheck:
     name: Type check
     runs-on: ubuntu-latest
