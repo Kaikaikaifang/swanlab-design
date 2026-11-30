@@ -6,7 +6,7 @@
 }
 
 .root.dragging {
-  outline: 2px dashed var(--sl-brand-500, #8b5cf6);
+  outline: 2px dashed var(--sl-brand-500);
   outline-offset: -1px;
   user-select: none;
 }
@@ -32,8 +32,8 @@
   display: block;
   width: 9px;
   height: 9px;
-  border-right: 2px solid var(--sl-border-default, #cbd5e1);
-  border-bottom: 2px solid var(--sl-border-default, #cbd5e1);
+  border-right: 2px solid var(--sl-border-default);
+  border-bottom: 2px solid var(--sl-border-default);
   border-radius: 0 0 3px 0;
   opacity: 0.6;
   transition: opacity 150ms ease, border-color 150ms ease;
@@ -42,5 +42,5 @@
 .handle:hover::after,
 .root.dragging .handle::after {
   opacity: 1;
-  border-color: var(--sl-brand-500, #8b5cf6);
+  border-color: var(--sl-brand-500);
 }
