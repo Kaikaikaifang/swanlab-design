@@ -149,7 +149,7 @@ function contrastRatio(hex1, hex2) {
 }
 
 const LIGHT_BG  = '#ffffff';
-const DARK_BG   = '#0f172a';
+const DARK_BG   = '#1c1917'; // stone-900 (new dark canvas)
 const MIN_RATIO = 3.0;
 let contrastErrors = 0;
 

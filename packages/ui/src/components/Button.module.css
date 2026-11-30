@@ -25,12 +25,13 @@
 /* ── Variants ── */
 
 .primary {
-  background-color: var(--sl-brand-600);
-  color: var(--sl-text-inverse);
+  background-color: var(--sl-interactive-primary-bg, var(--sl-brand-400));
+  color: var(--sl-interactive-primary-text);
+  border: 1.5px solid var(--sl-interactive-primary-border);
 }
 
 .primary:hover:not(:disabled) {
-  background-color: var(--sl-brand-700);
+  filter: brightness(0.95);
 }
 
 .secondary {
