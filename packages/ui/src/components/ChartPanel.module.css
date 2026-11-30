@@ -23,13 +23,45 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   margin: 0;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Header right: series count + actions ── */
+
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  margin-left: 0.5rem;
 }
 
 .seriesCount {
   font-size: 0.75rem;
   color: var(--sl-text-muted);
   flex-shrink: 0;
-  margin-left: 0.5rem;
+}
+
+/* Actions are hidden until the panel is hovered; always visible on touch */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.panel:hover .actions,
+.panel:focus-within .actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  /* Touch devices: always show actions */
+  .actions {
+    opacity: 1;
+  }
 }
 
 .body {

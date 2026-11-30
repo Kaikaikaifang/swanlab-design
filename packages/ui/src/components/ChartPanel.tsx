@@ -14,6 +14,12 @@ export interface ChartPanelProps {
   loading?: boolean
   /** Error message, if any */
   error?: string
+  /**
+   * Toolbar actions rendered in the header, right of the title.
+   * Visible on hover; always visible on touch devices.
+   * Pass icon buttons — the panel handles layout and show/hide.
+   */
+  actions?: React.ReactNode
   className?: string
   children?: React.ReactNode
 }
@@ -32,6 +38,7 @@ export function ChartPanel({
   series = [],
   loading = false,
   error,
+  actions,
   className = '',
   children,
 }: ChartPanelProps) {
@@ -42,9 +49,14 @@ export function ChartPanel({
       {/* ── Header ── */}
       <header className={styles.header}>
         <h3 className={styles.title}>{title}</h3>
-        {series.length > 0 && (
-          <span className={styles.seriesCount}>{series.length} 条曲线</span>
-        )}
+        <div className={styles.headerRight}>
+          {series.length > 0 && (
+            <span className={styles.seriesCount}>{series.length} 条曲线</span>
+          )}
+          {actions && (
+            <div className={styles.actions}>{actions}</div>
+          )}
+        </div>
       </header>
 
       {/* ── Body ── */}
