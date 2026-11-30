@@ -13,7 +13,7 @@ export default function App() {
 
   return (
     <div
-      data-theme="dark"
+      data-theme="boring"
       className="min-h-screen bg-[var(--sl-surface-default)] text-[var(--sl-text-default)] p-8 font-sans"
     >
       <header className="mb-10">
