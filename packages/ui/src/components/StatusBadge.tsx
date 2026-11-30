@@ -8,6 +8,13 @@ import styles from './StatusBadge.module.css'
 export interface StatusBadgeProps {
   status: ExperimentStatus
   showIcon?: boolean
+  /** @default 'md' */
+  size?: 'sm' | 'md'
+  /**
+   * Dot-only mode: renders a small colored circle with no label text.
+   * Useful in compact table cells. Provide an accessible container label.
+   */
+  dot?: boolean
   className?: string
 }
 
@@ -29,10 +36,24 @@ const STATUS_CONFIG: Record<ExperimentStatus, { label: string; icon: string }> =
 export function StatusBadge({
   status,
   showIcon = true,
+  size = 'md',
+  dot = false,
   className = '',
 }: StatusBadgeProps) {
   const cfg = STATUS_CONFIG[status]
-  const cls = [styles.badge, styles[status], className].filter(Boolean).join(' ')
+  const cls = [
+    styles.badge,
+    styles[status],
+    size === 'sm' ? styles.sm : '',
+    dot ? styles.dotOnly : '',
+    className,
+  ].filter(Boolean).join(' ')
+
+  if (dot) {
+    return (
+      <span className={cls} role="status" aria-label={cfg.label} />
+    )
+  }
 
   return (
     <span className={cls} role="status" aria-label={cfg.label}>

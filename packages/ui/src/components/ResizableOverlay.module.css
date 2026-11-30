@@ -1,0 +1,46 @@
+/* ── ResizableOverlay ──────────────────────────────────────────────────── */
+
+.root {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.root.dragging {
+  outline: 2px dashed var(--sl-brand-500, #8b5cf6);
+  outline-offset: -1px;
+  user-select: none;
+}
+
+/* ── SE corner handle ── */
+
+.handle {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  cursor: se-resize;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 3px;
+  z-index: 1;
+}
+
+.handle::after {
+  content: '';
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--sl-border-default, #cbd5e1);
+  border-bottom: 2px solid var(--sl-border-default, #cbd5e1);
+  border-radius: 0 0 3px 0;
+  opacity: 0.6;
+  transition: opacity 150ms ease, border-color 150ms ease;
+}
+
+.handle:hover::after,
+.root.dragging .handle::after {
+  opacity: 1;
+  border-color: var(--sl-brand-500, #8b5cf6);
+}

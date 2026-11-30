@@ -3,12 +3,28 @@
  * Consumes @swanlab/core types and design/tokens/foundation.css tokens.
  */
 
-// Components
+// ── Existing components ────────────────────────────────────────────────────
 export { Button }      from './components/Button'
 export { StatusBadge } from './components/StatusBadge'
 export { ChartPanel }  from './components/ChartPanel'
 
-// Re-export types
-export type { ButtonProps, ButtonVariant, ButtonSize } from './components/Button'
-export type { StatusBadgeProps }                       from './components/StatusBadge'
-export type { ChartPanelProps }                        from './components/ChartPanel'
+// ── Phase 3 components ─────────────────────────────────────────────────────
+export { Tabs }             from './components/Tabs'
+export { Section }          from './components/Section'
+export { Skeleton, SkeletonGroup } from './components/Skeleton'
+export { Spinner }          from './components/Spinner'
+export { EmptyState }       from './components/EmptyState'
+export { LineChart }        from './components/LineChart'
+export { ResizableOverlay } from './components/ResizableOverlay'
+
+// ── Types ──────────────────────────────────────────────────────────────────
+export type { ButtonProps, ButtonVariant, ButtonSize }     from './components/Button'
+export type { StatusBadgeProps }                           from './components/StatusBadge'
+export type { ChartPanelProps }                            from './components/ChartPanel'
+export type { TabItem, TabsProps }                         from './components/Tabs'
+export type { SectionProps }                               from './components/Section'
+export type { SkeletonProps, SkeletonGroupProps }          from './components/Skeleton'
+export type { SpinnerProps }                               from './components/Spinner'
+export type { EmptyStateProps, EmptyStateVariant }         from './components/EmptyState'
+export type { LineChartProps }                             from './components/LineChart'
+export type { ResizableOverlayProps }                      from './components/ResizableOverlay'
