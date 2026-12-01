@@ -88,7 +88,7 @@
 /* ── Shared ── */
 
 .tab:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
+  outline: 2px solid var(--sl-accent-strong);
   outline-offset: 2px;
   border-radius: 4px;
 }
