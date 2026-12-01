@@ -33,7 +33,8 @@ The foundations documents define constraints and structural models that every co
 | Document | Description |
 |----------|-------------|
 | [Component Guidelines](../design/components/README.md) | Taxonomy, naming conventions, component contract, state coverage requirements, StatusBadge / PaginationBar / ChartPanel specs |
-| [Validation and Testing](./testing.md) | Unit/browser commands, test scope, contrast thresholds and future renderer acceptance gate |
+| [Chart Renderer Contract](../design/components/charts.md) | Stable chart data boundary, opt-in Recharts adapter, sampling and measured acceptance |
+| [Validation and Testing](./testing.md) | Unit/browser commands, test scope, contrast thresholds and renderer acceptance evidence |
 
 ---
 

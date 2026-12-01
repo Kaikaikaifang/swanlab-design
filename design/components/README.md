@@ -240,6 +240,12 @@ When `comparisonMode === true`, each experiment's series uses the next color fro
 
 ---
 
+## Chart Rendering
+
+See [Chart Renderer Contract](./charts.md) for the stable data boundary, opt-in Recharts adapter, sampling and measured acceptance rules.
+
+---
+
 ## Iconography
 
 See [Icon Baseline](./icons.md) for Lucide semantics, currentColor, sizing and accessible-label rules.

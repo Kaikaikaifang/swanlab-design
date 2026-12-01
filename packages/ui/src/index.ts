@@ -29,7 +29,7 @@ export type { SectionProps }                               from './components/Se
 export type { SkeletonProps, SkeletonGroupProps }          from './components/Skeleton'
 export type { SpinnerProps }                               from './components/Spinner'
 export type { EmptyStateProps, EmptyStateVariant }         from './components/EmptyState'
-export type { LineChartProps }                             from './components/LineChart'
+export type { LineChartProps, LineChartRenderer }         from './components/LineChart'
 export type { ResizableOverlayProps }                      from './components/ResizableOverlay'
 export type {
   PaginationBarProps,

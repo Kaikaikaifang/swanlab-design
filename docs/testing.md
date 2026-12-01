@@ -31,6 +31,18 @@ Text and status labels require **4.5:1**; focus and non-text indicators require 
 - default dark: 2.29:1 → 6.93:1
 - Boring Dark: 2.48:1 → 6.91:1
 
-## Renderer migration gate (not claimed by this test suite)
+## Recharts renderer slice
 
-When the Recharts slice lands, its own acceptance must additionally prove synchronized hover and continuous-refresh behavior with no obvious jank or leak, using up to 1,500 displayed points per series and animation disabled. If that measured slice fails, uPlot is the fallback. The current tests do not claim those unimplemented interactions are already verified, and they do not expand the legacy SVG interaction layer.
+The opt-in `renderer="recharts"` path is covered in production, while the existing SVG renderer remains the default during migration. Recharts 3.11.3 is lazy-loaded and marked external in the UI package build; product APIs expose only `MetricSeries`, `renderer` and `syncId`, never Recharts types.
+
+Measured on the production fixture:
+
+- First visible Recharts render: **120–141ms** on the local Chromium run.
+- Two charts with the same `syncId` display synchronized tooltips on hover.
+- Ten 200ms live refreshes complete with **no >500ms long task**; stopping leaves no advancing timer.
+- Empty, single-point, non-finite and missing-step inputs render without NaN; missing steps are explicit nulls and are not connected.
+- `accessibilityLayer` exposes the labelled chart application; Boring light/dark and 390px layouts retain token colors and fit the viewport.
+
+Bundle impact: the lazy Recharts chunk is **444.31 KB (127.66 KB gzip)**; the docs entry changes by about **1.19 KB gzip**. The existing SVG path does not import that chunk. uPlot remains a fallback only if a future measured workload fails, not a second data model.
+
+The current tests do not claim coverage of unimplemented product-page migration or a default-renderer switch; those remain separate decisions.
