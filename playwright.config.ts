@@ -12,7 +12,7 @@ export default defineConfig({
     viewport: { width: 1280, height: 800 },
   },
   webServer: {
-    command: 'pnpm --filter @swanlab/docs exec vite --host 127.0.0.1 --port 4173',
+    command: 'pnpm -r build && pnpm --filter @swanlab/docs exec vite preview --host 127.0.0.1 --port 4173',
     url: 'http://127.0.0.1:4173/swanlab-design/',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

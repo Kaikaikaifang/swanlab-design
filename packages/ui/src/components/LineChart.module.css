@@ -13,6 +13,15 @@
   overflow: visible;
 }
 
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--sl-text-muted);
+  font-size: var(--sl-text-sm);
+}
+
 /* Series color CSS variables — consumed by stroke attributes via currentColor trick
    but we set them directly in JS. These declarations exist for the token contract. */
 .series1  { color: var(--sl-chart-series-1); }

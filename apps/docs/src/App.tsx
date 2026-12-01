@@ -16,10 +16,43 @@ const DEMO_SERIES: MetricSeries[] = [{
   points: Array.from({ length: 1500 }, (_, step) => ({ step, value: Math.sin(step / 30) + step / 1500 })),
 }]
 
+const DEMO_SECOND_SERIES: MetricSeries = {
+  key: 'accuracy',
+  experimentId: 'docs-demo-2',
+  experimentName: 'demo-2',
+  points: Array.from({ length: 1500 }, (_, step) => ({ step, value: Math.cos(step / 40) + step / 1500 }))
+    .filter((_, index) => index % 3 !== 0),
+}
+
+const SINGLE_SERIES: MetricSeries = {
+  key: 'single',
+  experimentId: 'docs-single',
+  experimentName: 'single',
+  points: [{ step: 0, value: 1 }],
+}
+
 export default function App() {
   const [offsetPage, setOffsetPage] = useState(1)
   const [cursorPage, setCursorPage] = useState(1)
   const [demoTab, setDemoTab] = useState('overview')
+  const [chartRenderer, setChartRenderer] = useState<'svg' | 'recharts'>('svg')
+  const [refreshCount, setRefreshCount] = useState(0)
+  const [live, setLive] = useState(false)
+
+  React.useEffect(() => {
+    if (!live) return
+    const timer = setInterval(() => setRefreshCount(count => count + 1), 200)
+    return () => clearInterval(timer)
+  }, [live])
+
+  const primarySeries = React.useMemo(() => DEMO_SERIES.map(item => ({
+    ...item,
+    points: item.points.map(point => ({ ...point, value: point.value + refreshCount * 0.05 })),
+  })), [refreshCount])
+  const secondarySeries = React.useMemo(() => ({
+    ...DEMO_SECOND_SERIES,
+    points: DEMO_SECOND_SERIES.points.map(point => ({ ...point, value: point.value + refreshCount * 0.05 })),
+  }), [refreshCount])
 
   return (
     <div
@@ -114,8 +147,27 @@ export default function App() {
           value={demoTab}
           onChange={setDemoTab}
         />
-        <div id="behavior-line-chart" style={{ maxWidth: 720 }}>
-          <LineChart series={DEMO_SERIES} maxPoints={300} height={180} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--sl-space-2)' }}>
+          <Button variant="secondary" onClick={() => setChartRenderer('svg')}>SVG</Button>
+          <Button variant="secondary" onClick={() => setChartRenderer('recharts')}>Recharts</Button>
+          <Button variant="secondary" onClick={() => setLive(value => !value)}>{live ? '停止刷新' : '持续刷新'}</Button>
+          <span className="text-sm text-[var(--sl-text-muted)]">renderer: {chartRenderer} · 刷新次数：{refreshCount}</span>
+        </div>
+        <div style={{ display: 'grid', gap: 'var(--sl-space-4)', maxWidth: 900 }}>
+          <div id="behavior-line-chart">
+            <LineChart series={primarySeries} maxPoints={300} height={180} renderer={chartRenderer} syncId="docs-behavior-charts" />
+          </div>
+          <div id="behavior-line-chart-secondary">
+            <LineChart series={[secondarySeries]} maxPoints={300} height={180} renderer={chartRenderer} syncId="docs-behavior-charts" />
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', maxWidth: 720, gap: 'var(--sl-space-4)' }}>
+          <div id="recharts-empty">
+            <LineChart series={[]} height={100} renderer="recharts" syncId="docs-behavior-charts" />
+          </div>
+          <div id="recharts-single">
+            <LineChart series={[SINGLE_SERIES]} height={100} renderer="recharts" syncId="docs-behavior-charts" />
+          </div>
         </div>
         <Section title="指标分区" onAdd={() => {}}>
           <p className="text-sm text-[var(--sl-text-muted)]">Section Lucide icon smoke fixture</p>

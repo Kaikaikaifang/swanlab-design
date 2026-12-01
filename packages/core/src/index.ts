@@ -58,6 +58,9 @@ export function seriesColorIndex(index: number): 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 {
   return ((index % 8) + 1) as 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 }
 
+// ── Charts ────────────────────────────────────────────────────────────────
+export { lttb } from './chart'
+
 // ── Pagination ────────────────────────────────────────────────────────────
 
 export interface PaginatedResult<T> {

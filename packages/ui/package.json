@@ -20,8 +20,8 @@
     "!dist/*.tsbuildinfo"
   ],
   "scripts": {
-    "build":     "tsup",
-    "dev":       "tsup --watch",
+    "build": "tsup",
+    "dev": "tsup --watch",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
@@ -29,7 +29,8 @@
     "react-dom": ">=18.0.0"
   },
   "dependencies": {
-    "@swanlab/core": "workspace:*"
+    "@swanlab/core": "workspace:*",
+    "recharts": "3.11.3"
   },
   "engines": {
     "node": ">=20.0.0"

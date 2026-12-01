@@ -1,11 +1,15 @@
 import * as React from 'react'
 
 import type { MetricSeries, MetricPoint } from '@swanlab/core'
-import { formatMetricValue, seriesColorIndex } from '@swanlab/core'
+import { formatMetricValue, seriesColorIndex, lttb } from '@swanlab/core'
 
 import styles from './LineChart.module.css'
 
+const RechartsLineChart = React.lazy(() => import('./RechartsLineChart'))
+
 // ── Types ──────────────────────────────────────────────────────────────────
+
+export type LineChartRenderer = 'svg' | 'recharts'
 
 export interface LineChartProps {
   series: MetricSeries[]
@@ -15,6 +19,10 @@ export interface LineChartProps {
   maxPoints?: number
   showLegend?: boolean
   showGrid?: boolean
+  /** Opt-in renderer. The existing SVG stays the default during migration. */
+  renderer?: LineChartRenderer
+  /** Optional shared key for synchronized hover across Recharts instances. */
+  syncId?: string
   className?: string
 }
 
@@ -32,38 +40,6 @@ const SERIES_COLORS: Record<number, string> = {
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
-
-/** Largest-Triangle-Three-Buckets downsampling */
-function lttb(points: MetricPoint[], threshold: number): MetricPoint[] {
-  if (points.length <= threshold) return points
-  const sampled: MetricPoint[] = [points[0]]
-  const every = (points.length - 2) / (threshold - 2)
-
-  for (let i = 0; i < threshold - 2; i++) {
-    const a = sampled[sampled.length - 1]
-    const rangeStart = Math.floor((i + 1) * every) + 1
-    const rangeEnd   = Math.min(Math.floor((i + 2) * every) + 1, points.length - 1)
-    const nextBucket = points.slice(
-      Math.floor((i + 2) * every) + 1,
-      Math.min(Math.floor((i + 3) * every) + 1, points.length - 1),
-    )
-    const avgX = nextBucket.reduce((s, p) => s + p.step, 0) / (nextBucket.length || 1)
-    const avgY = nextBucket.reduce((s, p) => s + p.value, 0) / (nextBucket.length || 1)
-
-    let maxArea = -1
-    let maxPoint = points[rangeStart]
-    for (let j = rangeStart; j < rangeEnd; j++) {
-      const area = Math.abs(
-        (a.step - avgX) * (points[j].value - a.value) -
-        (a.step - points[j].step) * (avgY - a.value)
-      )
-      if (area > maxArea) { maxArea = area; maxPoint = points[j] }
-    }
-    sampled.push(maxPoint)
-  }
-  sampled.push(points[points.length - 1])
-  return sampled
-}
 
 function buildPath(points: MetricPoint[], xScale: (v: number) => number, yScale: (v: number) => number): string {
   return points
@@ -100,6 +76,8 @@ export function LineChart({
   maxPoints = 300,
   showLegend = true,
   showGrid = true,
+  renderer = 'svg',
+  syncId,
   className = '',
 }: LineChartProps) {
   const svgRef  = React.useRef<SVGSVGElement>(null)
@@ -137,6 +115,28 @@ export function LineChart({
   const yTicks = niceTicks(yMin, yMax, niceTickCount(yRange, plotH))
 
   const cls = [styles.root, className].filter(Boolean).join(' ')
+
+  if (renderer === 'recharts') {
+    return (
+      <React.Suspense
+        fallback={(
+          <div className={cls} style={{ height }} aria-busy="true">
+            <span className={styles.loading}>加载图表…</span>
+          </div>
+        )}
+      >
+        <RechartsLineChart
+          series={series}
+          height={height}
+          maxPoints={maxPoints}
+          showLegend={showLegend}
+          showGrid={showGrid}
+          syncId={syncId}
+          className={className}
+        />
+      </React.Suspense>
+    )
+  }
 
   return (
     <div className={cls}>

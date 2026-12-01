@@ -67,6 +67,10 @@ test('390px keeps the page inside the viewport and pagination targets at 44px', 
     navigations.flatMap(navigation => [...navigation.querySelectorAll('button')].map(button => Math.round(button.getBoundingClientRect().height))),
   )
   expect([...new Set(heights)]).toEqual([44])
+
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  await expect(page.locator('#behavior-line-chart .recharts-wrapper')).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
 test('LineChart renders the 1,500-point data contract within its sampling budget', async ({ page }) => {
@@ -77,6 +81,83 @@ test('LineChart renders the 1,500-point data contract within its sampling budget
   expect(await path.getAttribute('stroke')).toBe('var(--sl-chart-series-1)')
   expect(await path.evaluate(node => getComputedStyle(node).stroke)).toBe('rgb(37, 99, 235)')
   await expect(chart.getByRole('img', { name: '折线图' })).toBeVisible()
+})
+
+test('Recharts renders accessibly and synchronizes hover across two charts', async ({ page }) => {
+  const started = Date.now()
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  const primary = page.locator('#behavior-line-chart .recharts-wrapper')
+  const secondary = page.locator('#behavior-line-chart-secondary .recharts-wrapper')
+  await expect(primary).toBeVisible({ timeout: 10_000 })
+  await expect(secondary).toBeVisible()
+  console.log(`Recharts first visible render: ${Date.now() - started}ms`)
+
+  await expect(primary.getByRole('application', { name: '折线图' })).toBeVisible()
+  await expect(primary.locator('.recharts-line-curve').first()).toBeVisible()
+
+  const box = await primary.boundingBox()
+  if (!box) throw new Error('Primary Recharts chart has no layout box')
+  await page.mouse.move(box.x + Math.min(200, box.width / 2), box.y + 80)
+  await expect(primary.locator('.recharts-tooltip-wrapper')).toBeVisible()
+  await expect(secondary.locator('.recharts-tooltip-wrapper')).toBeVisible()
+  await expect(primary.locator('.recharts-tooltip-wrapper')).toContainText('loss')
+  await expect(secondary.locator('.recharts-tooltip-wrapper')).toContainText('accuracy')
+})
+
+test('Recharts continuous refresh stays responsive and stops its timer cleanly', async ({ page }) => {
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  await page.evaluate(() => {
+    const durations: number[] = []
+    ;(window as any).__longTasks = durations
+    try {
+      const observer = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) durations.push(entry.duration)
+      })
+      observer.observe({ entryTypes: ['longtask'] })
+      ;(window as any).__longTaskObserver = observer
+    } catch {
+      ;(window as any).__longTasks = []
+    }
+  })
+
+  await page.getByRole('button', { name: '持续刷新' }).click()
+  await expect.poll(async () => {
+    const text = await page.locator('span').filter({ hasText: 'renderer:' }).textContent()
+    return Number(text?.match(/刷新次数：(\d+)/)?.[1] ?? 0)
+  }, { timeout: 10_000 }).toBeGreaterThanOrEqual(10)
+  await page.getByRole('button', { name: '停止刷新' }).click()
+
+  const durations = await page.evaluate(() => (window as any).__longTasks as number[])
+  expect(durations.every(duration => duration < 500)).toBe(true)
+  const stoppedText = await page.locator('span').filter({ hasText: 'renderer:' }).textContent()
+  await page.waitForTimeout(600)
+  expect(await page.locator('span').filter({ hasText: 'renderer:' }).textContent()).toBe(stoppedText)
+})
+
+test('Recharts handles empty, single-point and missing-step data without NaN', async ({ page }) => {
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  await expect(page.locator('#recharts-empty .recharts-wrapper')).toBeVisible()
+  await expect(page.locator('#recharts-empty .recharts-line-curve')).toHaveCount(0)
+  await expect(page.locator('#recharts-single .recharts-wrapper')).toBeVisible()
+  expect(await page.locator('#recharts-single circle').count()).toBeGreaterThan(0)
+
+  const paths = await page.locator('#behavior-line-chart-secondary path').evaluateAll(nodes =>
+    nodes.map(node => node.getAttribute('d')).filter(Boolean),
+  )
+  expect(paths.every(path => !path.includes('NaN'))).toBe(true)
+})
+
+test('Recharts follows Boring light and dark series tokens', async ({ page }) => {
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  const curve = page.locator('#behavior-line-chart .recharts-line-curve').first()
+  await expect(curve).toBeVisible()
+  expect(await curve.evaluate(node => getComputedStyle(node).stroke)).toBe('rgb(37, 99, 235)')
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark'
+    document.querySelectorAll('[data-theme]').forEach(node => { (node as HTMLElement).dataset.theme = 'dark' })
+  })
+  await expect.poll(() => curve.evaluate(node => getComputedStyle(node).stroke)).toBe('rgb(96, 165, 250)')
 })
 
 test('Section uses a decorative Lucide icon with currentColor and a native text label', async ({ page }) => {
