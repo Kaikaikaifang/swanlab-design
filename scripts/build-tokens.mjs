@@ -197,6 +197,7 @@ const SECTIONS = [
   { prefix: ['color', 'text'],        label: 'Semantic — Text' },
   { prefix: ['color', 'border'],      label: 'Semantic — Border' },
   { prefix: ['color', 'interactive'], label: 'Semantic — Interactive' },
+  { prefix: ['color', 'accent'],      label: 'Semantic — Accent' },
   { prefix: ['color', 'freshness'],   label: 'Data Freshness' },
   { prefix: ['color', 'chart'],       label: 'Chart' },
   { prefix: ['color', 'semantic'],    label: 'Semantic — Warning / Info' },
