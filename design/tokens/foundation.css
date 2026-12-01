@@ -146,6 +146,10 @@
   /* ── Semantic — Accent ─────────────────────────────────── */
   --sl-accent-strong: oklch(0.637 0.13 92.64);
 
+  /* ── Product Attention — Explicit Yellow ───────────────── */
+  --sl-attention-you: oklch(0.8829 0.1623 91.9);
+  --sl-attention-you-soft: oklch(0.9547 0.0674 93.62);
+
   /* ── Data Freshness ────────────────────────────────────── */
   --sl-freshness-live-bg: #d1fae5;
   --sl-freshness-live-text: #047857;

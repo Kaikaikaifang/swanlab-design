@@ -6,7 +6,7 @@
   "description": "SwanLab design system — tokens, foundations, component guidelines",
   "scripts": {
     "tokens:build": "node scripts/build-tokens.mjs",
-    "tokens:check": "node scripts/build-tokens.mjs --check",
+    "tokens:check": "node scripts/build-tokens.mjs --check && node scripts/check-raft-compat.mjs",
     "tokens:contrast": "node scripts/build-tokens.mjs --contrast-only",
     "tokens:build:rn": "node scripts/build-tokens-rn.mjs",
     "tokens:check:rn": "node scripts/build-tokens-rn.mjs --check"

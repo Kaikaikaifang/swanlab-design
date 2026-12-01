@@ -181,6 +181,10 @@ export const theme = {
     accent: {
       strong: "#a78802",
     },
+    attention: {
+      you: "#ffd440",
+      "you-soft": "#fff0bd",
+    },
     freshness: {
       live: {
         bg: "#d1fae5",
@@ -648,6 +652,10 @@ export const themeBoring = {
     accent: {
       strong: "#090909",
     },
+    attention: {
+      you: "#ffd440",
+      "you-soft": "#fff0bd",
+    },
     freshness: {
       live: {
         bg: "#d1fae5",
@@ -967,6 +975,10 @@ export const themeBoringDark = {
     },
     accent: {
       strong: "#e8e8e8",
+    },
+    attention: {
+      you: "#ffd440",
+      "you-soft": "#fff0bd",
     },
     freshness: {
       live: {

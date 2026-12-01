@@ -205,6 +205,7 @@ const SECTIONS = [
   { prefix: ['color', 'border'],      label: 'Semantic — Border' },
   { prefix: ['color', 'interactive'], label: 'Semantic — Interactive' },
   { prefix: ['color', 'accent'],      label: 'Semantic — Accent' },
+  { prefix: ['color', 'attention'],   label: 'Product Attention — Explicit Yellow' },
   { prefix: ['color', 'freshness'],   label: 'Data Freshness' },
   { prefix: ['color', 'chart'],       label: 'Chart' },
   { prefix: ['color', 'semantic'],    label: 'Semantic — Warning / Info' },
@@ -293,6 +294,134 @@ function appendTokenSections(lines, entries, valueKey) {
   }
 }
 
+function appendRaftCompatibility(lines) {
+  lines.push('/* ── raft-ui compatibility ───────────────────────────────────────────');
+  lines.push(' * Semantic aliases only: no second palette. Ordinary selection is neutral;');
+  lines.push(' * yellow is allowed only for direct-you / agent-working product semantics. */');
+  lines.push(':root, .light, .dark {');
+
+  const groups = [
+    ['Text and foreground', {
+      '--foreground': 'var(--sl-text-default)',
+      '--foreground-muted': 'var(--sl-text-muted)',
+      '--foreground-hint': 'var(--sl-text-muted)',
+      '--foreground-disabled': 'var(--sl-text-disabled)',
+      '--foreground-inverse': 'var(--sl-text-inverse)',
+      '--foreground-link': 'var(--sl-semantic-info-text)',
+      '--foreground-on-hud': 'var(--sl-text-inverse)',
+      '--foreground-on-hud-muted': 'var(--sl-text-muted)',
+      '--foreground-on-frame': 'var(--sl-text-default)',
+      '--foreground-on-frame-muted': 'var(--sl-text-muted)',
+      '--foreground-on-frame-active': 'var(--sl-text-inverse)',
+    }],
+    ['Surfaces and elevation', {
+      '--layer-canvas': 'var(--sl-surface-default)',
+      '--layer-sidebar': 'var(--sl-surface-raised)',
+      '--layer-card': 'var(--sl-surface-default)',
+      '--layer-popover': 'var(--sl-surface-overlay)',
+      '--layer-hud': 'var(--sl-chart-tooltip-bg)',
+      '--layer-hud-foreground': 'var(--sl-text-inverse)',
+      '--layer-code': 'var(--sl-surface-inset)',
+      '--layer-frame': 'var(--sl-surface-raised)',
+      '--layer-frame-active': 'var(--sl-accent-strong)',
+      '--layer-veil': 'color-mix(in srgb, var(--sl-surface-default) 80%, transparent)',
+    }],
+    ['Interaction fills and lines', {
+      '--fill-muted': 'var(--sl-surface-inset)',
+      '--fill-strong': 'var(--sl-surface-raised)',
+      '--fill-subtle': 'color-mix(in oklch, var(--sl-text-default) 4%, transparent)',
+      '--fill-medium': 'color-mix(in oklch, var(--sl-text-default) 8%, transparent)',
+      '--fill-frame-medium': 'color-mix(in oklch, var(--sl-text-default) 8%, transparent)',
+      '--fill-cell-hover': 'var(--fill-subtle)',
+      '--fill-cell-press': 'var(--fill-medium)',
+      '--fill-cell-selected': 'var(--sl-surface-inset)',
+      '--line-strong': 'var(--sl-border-strong)',
+      '--line-seam': 'var(--sl-border-default)',
+      '--line-hairline': 'var(--sl-border-subtle)',
+      '--line-frame-active': 'var(--sl-text-inverse)',
+    }],
+    ['Neutral brand, selection and focus', {
+      '--brand-strong': 'var(--sl-accent-strong)',
+      '--brand-soft': 'var(--sl-surface-inset)',
+      '--brand-edge': 'var(--sl-border-strong)',
+      '--brand-glow': 'var(--sl-accent-strong)',
+      '--brand-400': 'var(--sl-interactive-primary-bg)',
+      '--selected': 'var(--sl-accent-strong)',
+      '--selection': 'var(--sl-surface-inset)',
+      '--focus-ring': '0 0 0 2px var(--sl-surface-default), 0 0 0 4px var(--sl-accent-strong)',
+    }],
+    ['Authorized yellow only: direct-you and agent working', {
+      '--you': 'var(--sl-attention-you)',
+      '--presence-busy': 'var(--sl-attention-you)',
+      '--presence-busy-soft': 'var(--sl-attention-you-soft)',
+    }],
+    ['Attention becomes a neutral action family in Boring', {
+      '--attention-strong': 'var(--sl-accent-strong)',
+      '--attention-soft': 'var(--sl-surface-inset)',
+      '--attention-400': 'var(--sl-interactive-primary-bg)',
+    }],
+    ['Information colors stay semantic', {
+      '--info': 'var(--sl-semantic-info-icon)',
+      '--info-strong': 'var(--sl-semantic-info-text)',
+      '--info-muted': 'var(--sl-semantic-info-border)',
+      '--info-soft': 'var(--sl-semantic-info-bg)',
+      '--success': 'var(--sl-status-finished-icon)',
+      '--success-foreground': 'var(--sl-interactive-primary-text)',
+      '--success-strong': 'var(--sl-status-finished-text)',
+      '--success-muted': 'var(--sl-status-finished-border)',
+      '--success-soft': 'var(--sl-status-finished-bg)',
+      '--warning': 'var(--sl-semantic-warning-icon)',
+      '--warning-foreground': 'var(--sl-interactive-primary-text)',
+      '--warning-strong': 'var(--sl-semantic-warning-text)',
+      '--warning-muted': 'var(--sl-semantic-warning-border)',
+      '--warning-soft': 'var(--sl-semantic-warning-bg)',
+      '--warning-graphic': 'var(--sl-semantic-warning-icon)',
+      '--danger': 'var(--sl-status-crashed-icon)',
+      '--danger-foreground': 'var(--sl-interactive-danger-text)',
+      '--danger-strong': 'var(--sl-status-crashed-text)',
+      '--danger-muted': 'var(--sl-status-crashed-border)',
+      '--danger-soft': 'var(--sl-status-crashed-bg)',
+    }],
+    ['Inactive and presence', {
+      '--inactive': 'var(--sl-neutral-500)',
+      '--inactive-foreground': 'var(--sl-text-default)',
+      '--inactive-soft': 'var(--sl-surface-inset)',
+      '--presence-online': 'var(--sl-status-finished-icon)',
+      '--presence-offline': 'var(--sl-neutral-500)',
+      '--presence-external': 'var(--sl-semantic-info-icon)',
+      '--presence-error': 'var(--sl-semantic-warning-icon)',
+      '--read-mark': 'var(--sl-status-finished-icon)',
+    }],
+  ];
+
+  for (const stop of [50, 100, 200, 300, 500, 600, 700, 800, 900, 950]) {
+    lines.push(`  --brand-${stop}: var(--sl-brand-${stop});`);
+    lines.push(`  --attention-${stop}: var(--sl-brand-${stop});`);
+  }
+
+  for (const [label, aliases] of groups) {
+    lines.push('', `  /* ${label} */`);
+    for (const [name, value] of Object.entries(aliases)) {
+      lines.push(`  ${name}: ${value};`);
+    }
+  }
+  lines.push('}', '');
+
+  lines.push('/* A solid selected sticker uses the inverse of its neutral accent, so');
+  lines.push(' * near-black light and near-white dark selections both keep readable type. */');
+  lines.push('[data-active] {');
+  lines.push('  --sticker-ink: var(--sl-text-inverse);');
+  lines.push('  --sticker-medium: color-mix(in srgb, var(--sl-text-inverse) 10%, transparent);');
+  lines.push('}', '');
+
+  lines.push('/* Table selection is UI state, not an information banner. Keep info-soft');
+  lines.push(' * blue elsewhere, but make selected rows neutral in this local scope. */');
+  lines.push('table tr[aria-selected="true"],');
+  lines.push('table tr[data-selected="true"] {');
+  lines.push('  --info-soft: var(--sl-surface-inset);');
+  lines.push('}', '');
+}
+
 function generateBoringCss(all) {
   const boring = all.filter(t => t.boringValue != null);
   const boringDark = all.filter(t => t.boringDarkValue != null);
@@ -339,6 +468,7 @@ function generateBoringCss(all) {
     lines.push('}', '');
   }
 
+  appendRaftCompatibility(lines);
   return lines.join('\n');
 }
 
