@@ -1,12 +1,15 @@
 /* ── Boring Gray theme overrides ─────────────────────────────────────────────
  * Values copied from raft-design packages/ui/src/themes.json ("boring" theme).
- * Applied when the root element carries data-theme="boring".
+ * Applied by default whenever this file is loaded after foundation.css.
+ * :root is intentional: artifact/application hosts may replace data-theme
+ * with their own light/dark value, and Boring Gray must not silently fall
+ * back to the yellow foundation theme when that happens.
  * Recolors: brand ramp (yellow→neutral gray), interactive primary fill,
  * and dark-mode surfaces (stone→pure neutral). Chart series and status
  * colors are information colors and are NOT themed.
  */
 
-[data-theme="boring"] {
+:root {
   /* Brand becomes neutral gray */
   --sl-brand-50: oklch(0.99 0 0);
   --sl-brand-100: oklch(0.975 0 0);
@@ -92,9 +95,10 @@
 }
 
 /* ── Boring Gray, dark mode ──────────────────────────────────────────────
- * Applied via data-theme="boring-dark" (distinct value, since data-theme
- * carries one value at a time; dark surfaces go pure neutral C=0, from
+ * Accept both the application host's data-theme="dark" and the original
+ * data-theme="boring-dark". Dark surfaces go pure neutral C=0, from
  * raft-design boring.dark: canvas 0.235 / card 0.26 / popover 0.28) */
+[data-theme="dark"],
 [data-theme="boring-dark"] {
   --sl-surface-default: oklch(0.235 0 0);
   --sl-surface-raised: oklch(0.26 0 0);
