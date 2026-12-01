@@ -17,6 +17,9 @@ export { EmptyState }       from './components/EmptyState'
 export { LineChart }        from './components/LineChart'
 export { ResizableOverlay } from './components/ResizableOverlay'
 
+// ── Phase 4 components ─────────────────────────────────────────────────────
+export { PaginationBar } from './components/PaginationBar'
+
 // ── Types ──────────────────────────────────────────────────────────────────
 export type { ButtonProps, ButtonVariant, ButtonSize }     from './components/Button'
 export type { StatusBadgeProps }                           from './components/StatusBadge'
@@ -28,3 +31,8 @@ export type { SpinnerProps }                               from './components/Sp
 export type { EmptyStateProps, EmptyStateVariant }         from './components/EmptyState'
 export type { LineChartProps }                             from './components/LineChart'
 export type { ResizableOverlayProps }                      from './components/ResizableOverlay'
+export type {
+  PaginationBarProps,
+  OffsetPaginationBarProps,
+  CursorPaginationBarProps,
+} from './components/PaginationBar'
