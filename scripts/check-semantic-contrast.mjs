@@ -87,6 +87,7 @@ const pairs = [
   { name: 'interactive/secondary', foreground: '--sl-interactive-secondary-text', background: '--sl-interactive-secondary-bg', minimum: 4.5 },
   { name: 'interactive/ghost', foreground: '--sl-interactive-ghost-text', background: '--sl-surface-default', minimum: 4.5 },
   { name: 'focus/accent', foreground: '--sl-accent-strong', background: '--sl-surface-default', minimum: 3 },
+  { name: 'chart/tooltip', foreground: '--sl-chart-tooltip-text', background: '--sl-chart-tooltip-bg', minimum: 4.5 },
 ]
 
 for (const status of ['running', 'finished', 'crashed', 'stopped', 'archived', 'pending', 'deleted', 'failed']) {
@@ -116,6 +117,9 @@ for (const { name, modes } of STATES) {
     checks++
     if (pair.name === 'status/deleted' && (name === 'default-dark' || name === 'boring-dark')) {
       console.log(`${name} status/deleted: ${ratio.toFixed(2)}:1`)
+    }
+    if (pair.name === 'chart/tooltip' && (name === 'default-dark' || name === 'boring-dark')) {
+      console.log(`${name} chart/tooltip: ${ratio.toFixed(2)}:1`)
     }
     if (ratio + 1e-6 < pair.minimum) {
       failures.push(`${name} ${pair.name}: ${ratio.toFixed(2)}:1 < ${pair.minimum}:1 (${foreground} on ${background})`)

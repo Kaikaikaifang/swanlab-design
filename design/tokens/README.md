@@ -63,4 +63,6 @@ The deleted-status dark text was corrected without changing its muted semantic r
 - default dark: `#57534e` → `#a8a29e`, measured **2.29:1 → 6.93:1** on `#1c1917`.
 - Boring Dark: `oklch(0.45 0 0)` → `oklch(0.70 0 0)`, measured **2.48:1 → 6.91:1** on `oklch(0.19 0 0)`.
 
-All 64 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
+All 68 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
+
+`color.chart.tooltip.text` is an independent `#fafaf9` token in every mode, rather than a reuse of `text.inverse`. Measured contrast is **16.74:1** on the default-dark tooltip background and **19.06:1** on the Boring Dark background.

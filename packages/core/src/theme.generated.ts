@@ -221,6 +221,7 @@ export const theme = {
       },
       tooltip: {
         bg: "#292524",
+        text: "#fafaf9",
       },
     },
     semantic: {
@@ -461,6 +462,7 @@ export const themeDark = {
       },
       tooltip: {
         bg: "#1c1917",
+        text: "#fafaf9",
       },
     },
     semantic: {
@@ -692,6 +694,7 @@ export const themeBoring = {
       },
       tooltip: {
         bg: "#141414",
+        text: "#fafaf9",
       },
     },
     semantic: {
@@ -1016,6 +1019,7 @@ export const themeBoringDark = {
       },
       tooltip: {
         bg: "#090909",
+        text: "#fafaf9",
       },
     },
     semantic: {

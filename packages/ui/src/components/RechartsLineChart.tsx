@@ -82,7 +82,7 @@ const AXIS_TICK = {
 
 const TOOLTIP_STYLE = {
   backgroundColor: 'var(--sl-chart-tooltip-bg)',
-  color: 'var(--sl-text-inverse)',
+  color: 'var(--sl-chart-tooltip-text)',
   border: '1px solid var(--sl-border-default)',
   borderRadius: 'var(--sl-radius-md)',
   fontFamily: 'var(--sl-font-mono)',
@@ -134,8 +134,8 @@ export default function RechartsLineChart({
           />
           <Tooltip
             contentStyle={TOOLTIP_STYLE}
-            labelStyle={{ color: 'var(--sl-text-inverse)' }}
-            itemStyle={{ color: 'var(--sl-text-inverse)' }}
+            labelStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
+            itemStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             cursor={{ stroke: 'var(--sl-chart-axis-label)' }}
           />
           {showLegend && model.length > 0 && (

@@ -169,9 +169,13 @@ export default function App() {
             <LineChart series={[SINGLE_SERIES]} height={100} renderer="recharts" syncId="docs-behavior-charts" />
           </div>
         </div>
-        <Section title="指标分区" onAdd={() => {}}>
-          <p className="text-sm text-[var(--sl-text-muted)]">Section Lucide icon smoke fixture</p>
-        </Section>
+        <div id="section-fixture">
+          <Section title="指标分区" columns={3} onAdd={() => {}}>
+            <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>loss</div>
+            <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>accuracy</div>
+            <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>f1</div>
+          </Section>
+        </div>
       </section>
 
       {/* ── StatusBadge ── */}

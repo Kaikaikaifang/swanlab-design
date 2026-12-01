@@ -122,6 +122,14 @@
 .cols3 { grid-template-columns: repeat(3, 1fr); }
 .cols4 { grid-template-columns: repeat(4, 1fr); }
 
+@media (max-width: 480px) {
+  .cols2,
+  .cols3,
+  .cols4 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .hidden {
   display: none;
 }
