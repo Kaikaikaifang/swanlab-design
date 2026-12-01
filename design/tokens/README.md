@@ -46,8 +46,12 @@ Only tokens whose resolved DTCG type is `color` enter the color converter. OKLCH
 
 The generator includes reference assertions for default yellow, Boring neutrals, alpha, gamut clipping and non-color payloads. `tokens:check:rn` additionally traverses every color leaf in all four exports with `@react-native/normalize-colors`, so an unsupported CSS-only color cannot silently reach a StyleSheet.
 
+## raft-ui compatibility
+
+The end of `theme-boring.css` contains the semantic alias layer for raft-ui 0.109.2. It maps surfaces, text, lines, fills, brand/attention and status families to the same `--sl-*` values, with neutral ordinary selection and a small documented yellow allowlist for direct-you/agent-working only. See [raft-mapping.md](./raft-mapping.md) for the complete mapping and selected-sticker/table-row rules.
+
 ## Drift checks
 
-- `pnpm tokens:check` fails when either CSS file differs from `tokens.json`.
+- `pnpm tokens:check` fails when either CSS file differs from `tokens.json`, or the raft compatibility effective-value/contrast guard fails.
 - `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`, any color leaf is not RN-parseable, or a reference/shape assertion fails.
 - `pnpm tokens:contrast` checks chart-series contrast independently of theme generation.

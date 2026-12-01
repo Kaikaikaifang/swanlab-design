@@ -134,6 +134,61 @@ export default function App() {
         </div>
       </section>
 
+      {/* ── Raft token compatibility ── */}
+      <section className="mb-10">
+        <h2 className="text-lg font-semibold mb-4">Raft token compatibility</h2>
+        <p className="text-sm text-[var(--sl-text-muted)] mb-3">
+          普通选中使用中性色；黄色仅用于明确的 direct-you / agent working；信息色保持独立。
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--sl-space-3)', marginBottom: 'var(--sl-space-4)' }}>
+          <span
+            style={{
+              background: 'var(--selected)',
+              color: 'var(--sl-text-inverse)',
+              border: '1px solid var(--sl-border-strong)',
+              padding: 'var(--sl-space-2) var(--sl-space-3)',
+              fontWeight: 'var(--sl-weight-semibold)',
+            }}
+          >
+            Selected · neutral
+          </span>
+          <span
+            style={{
+              background: 'var(--you)',
+              color: 'var(--sl-interactive-primary-text)',
+              border: '1px solid var(--sl-border-strong)',
+              padding: 'var(--sl-space-2) var(--sl-space-3)',
+              fontWeight: 'var(--sl-weight-semibold)',
+            }}
+          >
+            You · explicit only
+          </span>
+          <span
+            style={{
+              background: 'var(--info-soft)',
+              color: 'var(--info-strong)',
+              border: '1px solid var(--info-muted)',
+              padding: 'var(--sl-space-2) var(--sl-space-3)',
+            }}
+          >
+            Information · semantic
+          </span>
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <caption style={{ textAlign: 'left', color: 'var(--sl-text-muted)' }}>
+            Table selected scope vs information scope（规范见 design/tokens/raft-mapping.md）
+          </caption>
+          <tbody>
+            <tr aria-selected="true" style={{ background: 'var(--info-soft)', color: 'var(--sl-text-default)' }}>
+              <td style={{ padding: 'var(--sl-space-2)' }}>选中行：局部 info-soft 变为中性色</td>
+            </tr>
+            <tr style={{ background: 'var(--info-soft)', color: 'var(--info-strong)' }}>
+              <td style={{ padding: 'var(--sl-space-2)' }}>信息行：全局 info-soft 保留信息蓝</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
       {/* ── RN Boring theme output ── */}
       <section className="mb-10">
         <h2 className="text-lg font-semibold mb-4">RN Boring theme output</h2>
