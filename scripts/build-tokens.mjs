@@ -3,10 +3,10 @@
  * scripts/build-tokens.mjs
  *
  * Reads design/tokens/tokens.json (W3C DTCG format) and writes
- * design/tokens/foundation.css.
+ * design/tokens/foundation.css and design/tokens/theme-boring.css.
  *
  * Flags:
- *   --check          Compare generated output with committed CSS; exit 1 if different.
+ *   --check          Compare generated output with committed CSS files; exit 1 if different.
  *   --contrast-only  Run only the WCAG contrast check; do not write CSS.
  *
  * Exits 1 on contrast failures or (with --check) when CSS is out of sync.
@@ -18,8 +18,9 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT       = resolve(__dirname, '..');
-const TOKENS_IN  = resolve(ROOT, 'design/tokens/tokens.json');
-const CSS_OUT    = resolve(ROOT, 'design/tokens/foundation.css');
+const TOKENS_IN      = resolve(ROOT, 'design/tokens/tokens.json');
+const CSS_OUT        = resolve(ROOT, 'design/tokens/foundation.css');
+const BORING_CSS_OUT = resolve(ROOT, 'design/tokens/theme-boring.css');
 
 const args          = process.argv.slice(2);
 const CHECK_MODE    = args.includes('--check');
@@ -115,6 +116,12 @@ function collectTokens(node, path, inheritedType, out) {
       };
       if (val.$extensions?.modes?.dark != null) {
         entry.darkValue = toCssValue(val.$extensions.modes.dark, type);
+      }
+      if (val.$extensions?.modes?.boring != null) {
+        entry.boringValue = toCssValue(val.$extensions.modes.boring, type);
+      }
+      if (val.$extensions?.modes?.['boring-dark'] != null) {
+        entry.boringDarkValue = toCssValue(val.$extensions.modes['boring-dark'], type);
       }
       out.push(entry);
     } else {
@@ -271,25 +278,100 @@ function generateCss(all) {
   return lines.join('\n');
 }
 
+// ── Boring Gray CSS generation ────────────────────────────────────────────
+function appendTokenSections(lines, entries, valueKey) {
+  let currentSection = -1;
+  for (const token of entries) {
+    const si = sectionIndex(token.path);
+    if (si !== currentSection) {
+      if (currentSection !== -1) lines.push('');
+      const label = si < SECTIONS.length ? SECTIONS[si].label : 'Other';
+      lines.push(`  /* ${label} */`);
+      currentSection = si;
+    }
+    lines.push(`  ${token.cssVar}: ${token[valueKey]};`);
+  }
+}
+
+function generateBoringCss(all) {
+  const boring = all.filter(t => t.boringValue != null);
+  const boringDark = all.filter(t => t.boringDarkValue != null);
+
+  // `boring-dark` does not match foundation.css's [data-theme="dark"].
+  // Supply the inherited foundation dark baseline here as well, so the CSS
+  // and the fully resolved RN themeBoringDark agree. Tokens with an explicit
+  // Boring Dark value stay in the shared dark block above this one.
+  const inheritedDark = all.filter(t => {
+    if (t.boringDarkValue != null) return false;
+    const lightResolved = t.boringValue ?? t.value;
+    const darkResolved = t.boringValue ?? t.darkValue ?? t.value;
+    return darkResolved !== lightResolved;
+  }).map(t => ({
+    ...t,
+    inheritedDarkValue: t.boringValue ?? t.darkValue ?? t.value,
+  }));
+
+  const lines = [
+    '/* SwanLab Design Tokens — theme-boring.css',
+    ' * Auto-generated from tokens.json (W3C DTCG modes: boring, boring-dark)',
+    ' * Do not edit by hand — run `pnpm tokens:build` to regenerate',
+    ' *',
+    ' * Load after foundation.css. :root intentionally makes Boring Gray the',
+    ' * default even when a host rewrites or removes data-theme.',
+    ' */',
+    '',
+    ':root {',
+  ];
+  appendTokenSections(lines, boring, 'boringValue');
+  lines.push('}', '');
+
+  lines.push('/* Boring Dark overrides shared by application and explicit theme names. */');
+  lines.push('[data-theme="dark"],');
+  lines.push('[data-theme="boring-dark"] {');
+  appendTokenSections(lines, boringDark, 'boringDarkValue');
+  lines.push('}', '');
+
+  if (inheritedDark.length > 0) {
+    lines.push('/* Foundation dark values inherited only by the explicit boring-dark name.');
+    lines.push(' * These are not Boring-specific recolors of chart or information tokens. */');
+    lines.push('[data-theme="boring-dark"] {');
+    appendTokenSections(lines, inheritedDark, 'inheritedDarkValue');
+    lines.push('}', '');
+  }
+
+  return lines.join('\n');
+}
+
 // ── Check mode ────────────────────────────────────────────────────────────
 const css = generateCss(allTokens);
+const boringCss = generateBoringCss(allTokens);
 
 if (CHECK_MODE) {
-  let committed;
-  try { committed = readFileSync(CSS_OUT, 'utf8'); } catch {
-    console.error(`Cannot read ${CSS_OUT}`);
-    process.exit(1);
+  let stale = false;
+  for (const [file, generated, name] of [
+    [CSS_OUT, css, 'foundation.css'],
+    [BORING_CSS_OUT, boringCss, 'theme-boring.css'],
+  ]) {
+    let committed;
+    try { committed = readFileSync(file, 'utf8'); } catch {
+      console.error(`Cannot read ${file}`);
+      process.exit(1);
+    }
+    if (generated !== committed) {
+      console.error(`${name} is out of sync with tokens.json. Run \`pnpm tokens:build\`.`);
+      stale = true;
+    }
   }
-  if (css === committed) {
-    console.log('foundation.css is up to date.');
-    process.exit(0);
-  }
-  console.error('foundation.css is out of sync with tokens.json. Run `pnpm tokens:build`.');
-  process.exit(1);
+  if (stale) process.exit(1);
+  console.log('foundation.css and theme-boring.css are up to date.');
+  process.exit(0);
 }
 
 // ── Write ─────────────────────────────────────────────────────────────────
 writeFileSync(CSS_OUT, css, 'utf8');
+writeFileSync(BORING_CSS_OUT, boringCss, 'utf8');
 const darkCount = allTokens.filter(t => t.darkValue != null).length;
 console.log(`Written ${CSS_OUT}`);
 console.log(`  ${allTokens.length} tokens, ${darkCount} with dark-mode override`);
+console.log(`Written ${BORING_CSS_OUT}`);
+console.log(`  ${allTokens.filter(t => t.boringValue != null).length} boring overrides, ${allTokens.filter(t => t.boringDarkValue != null).length} boring-dark overrides`);

@@ -1,16 +1,13 @@
-/* ── Boring Gray theme overrides ─────────────────────────────────────────────
- * Values copied from raft-design packages/ui/src/themes.json ("boring" theme).
- * Applied by default whenever this file is loaded after foundation.css.
- * :root is intentional: artifact/application hosts may replace data-theme
- * with their own light/dark value, and Boring Gray must not silently fall
- * back to the yellow foundation theme when that happens.
- * Recolors: brand ramp (yellow→neutral gray), interactive primary fill,
- * and dark-mode surfaces (stone→pure neutral). Chart series and status
- * colors are information colors and are NOT themed.
+/* SwanLab Design Tokens — theme-boring.css
+ * Auto-generated from tokens.json (W3C DTCG modes: boring, boring-dark)
+ * Do not edit by hand — run `pnpm tokens:build` to regenerate
+ *
+ * Load after foundation.css. :root intentionally makes Boring Gray the
+ * default even when a host rewrites or removes data-theme.
  */
 
 :root {
-  /* Brand becomes neutral gray */
+  /* Brand */
   --sl-brand-50: oklch(0.99 0 0);
   --sl-brand-100: oklch(0.975 0 0);
   --sl-brand-200: oklch(0.95 0 0);
@@ -23,7 +20,7 @@
   --sl-brand-900: oklch(0.20 0 0);
   --sl-brand-950: oklch(0.14 0 0);
 
-  /* Neutral ramp: stone (warm) → pure neutral (C=0) */
+  /* Neutral */
   --sl-neutral-50: oklch(0.99 0 0);
   --sl-neutral-100: oklch(0.975 0 0);
   --sl-neutral-200: oklch(0.94 0 0);
@@ -36,84 +33,100 @@
   --sl-neutral-900: oklch(0.19 0 0);
   --sl-neutral-950: oklch(0.14 0 0);
 
-  /* Interactive primary: near-white gray fill + near-black ink border
-   * (raft Boring Gray sticker: light fill, ink type, ink edge) */
-  --sl-interactive-primary-bg: oklch(0.925 0 0);
-  --sl-interactive-primary-text: oklch(0.14 0 0);
-  --sl-interactive-primary-border: oklch(0.20 0 0);
-
-  /* Secondary / ghost on pure neutral */
-  --sl-interactive-secondary-bg: oklch(0.975 0 0);
-  --sl-interactive-secondary-text: oklch(0.37 0 0);
-  --sl-interactive-secondary-border: oklch(0.87 0 0);
-  --sl-interactive-ghost-text: oklch(0.37 0 0);
-
-  /* Surfaces — light mode stays white paper */
-  --sl-surface-default: #ffffff;
-  --sl-surface-raised: oklch(0.99 0 0);
-  --sl-surface-overlay: #ffffff;
-  --sl-surface-inset: oklch(0.975 0 0);
-
-  /* Text on pure neutral */
-  --sl-text-default: oklch(0.14 0 0);
-  --sl-text-muted: oklch(0.55 0 0);
-  --sl-text-disabled: oklch(0.70 0 0);
-  --sl-text-inverse: #ffffff;
-
-  /* Borders on pure neutral */
-  --sl-border-default: oklch(0.87 0 0);
-  --sl-border-strong: oklch(0.70 0 0);
-  --sl-border-subtle: oklch(0.975 0 0);
-
-  /* Chart chrome (series colors untouched — information) */
-  --sl-chart-grid-line: oklch(0.94 0 0);
-  --sl-chart-axis-label: oklch(0.55 0 0);
-  --sl-chart-tooltip-bg: oklch(0.19 0 0);
-
-  /* Neutral statuses: archived / pending / deleted on pure neutral */
+  /* Status */
   --sl-status-archived-bg: oklch(0.975 0 0);
   --sl-status-archived-text: oklch(0.45 0 0);
   --sl-status-archived-border: oklch(0.87 0 0);
   --sl-status-archived-icon: oklch(0.70 0 0);
-
   --sl-status-pending-bg: oklch(0.975 0 0);
   --sl-status-pending-text: oklch(0.45 0 0);
   --sl-status-pending-border: oklch(0.87 0 0);
   --sl-status-pending-icon: oklch(0.70 0 0);
-
   --sl-status-deleted-bg: oklch(0.99 0 0);
   --sl-status-deleted-text: oklch(0.55 0 0);
   --sl-status-deleted-border: oklch(0.94 0 0);
   --sl-status-deleted-icon: oklch(0.87 0 0);
 
+  /* Semantic — Surface */
+  --sl-surface-default: #ffffff;
+  --sl-surface-raised: oklch(0.99 0 0);
+  --sl-surface-overlay: #ffffff;
+  --sl-surface-inset: oklch(0.975 0 0);
+
+  /* Semantic — Text */
+  --sl-text-default: oklch(0.14 0 0);
+  --sl-text-muted: oklch(0.55 0 0);
+  --sl-text-disabled: oklch(0.70 0 0);
+  --sl-text-inverse: #ffffff;
+
+  /* Semantic — Border */
+  --sl-border-default: oklch(0.87 0 0);
+  --sl-border-strong: oklch(0.70 0 0);
+  --sl-border-subtle: oklch(0.975 0 0);
+
+  /* Semantic — Interactive */
+  --sl-interactive-primary-bg: oklch(0.925 0 0);
+  --sl-interactive-primary-text: oklch(0.14 0 0);
+  --sl-interactive-primary-border: oklch(0.20 0 0);
+  --sl-interactive-secondary-bg: oklch(0.975 0 0);
+  --sl-interactive-secondary-text: oklch(0.37 0 0);
+  --sl-interactive-secondary-border: oklch(0.87 0 0);
+  --sl-interactive-ghost-text: oklch(0.37 0 0);
+
+  /* Semantic — Accent */
+  --sl-accent-strong: oklch(0.14 0 0);
+
+  /* Data Freshness */
   --sl-freshness-stale-bg: oklch(0.975 0 0);
   --sl-freshness-stale-text: oklch(0.55 0 0);
   --sl-freshness-stale-icon: oklch(0.70 0 0);
 
-  /* Selected-tab text and underline use neutral ink, not the brand color. */
-  --sl-accent-strong: oklch(0.14 0 0);
+  /* Chart */
+  --sl-chart-grid-line: oklch(0.94 0 0);
+  --sl-chart-axis-label: oklch(0.55 0 0);
+  --sl-chart-tooltip-bg: oklch(0.19 0 0);
 }
 
-/* ── Boring Gray, dark mode ──────────────────────────────────────────────
- * Accept both the application host's data-theme="dark" and the original
- * data-theme="boring-dark". Dark surfaces go pure neutral C=0, from
- * raft-design boring.dark: canvas 0.235 / card 0.26 / popover 0.28) */
+/* Boring Dark overrides shared by application and explicit theme names. */
 [data-theme="dark"],
 [data-theme="boring-dark"] {
+  /* Brand */
+  --sl-brand-400: oklch(0.86 0 0);
+  --sl-brand-500: oklch(0.55 0 0);
+  --sl-brand-600: oklch(0.40 0 0);
+
+  /* Status */
+  --sl-status-archived-bg: oklch(0.26 0 0);
+  --sl-status-archived-text: oklch(0.70 0 0);
+  --sl-status-archived-border: oklch(0.37 0 0);
+  --sl-status-archived-icon: oklch(0.55 0 0);
+  --sl-status-pending-bg: oklch(0.26 0 0);
+  --sl-status-pending-text: oklch(0.70 0 0);
+  --sl-status-pending-border: oklch(0.37 0 0);
+  --sl-status-pending-icon: oklch(0.55 0 0);
+  --sl-status-deleted-bg: oklch(0.19 0 0);
+  --sl-status-deleted-text: oklch(0.45 0 0);
+  --sl-status-deleted-border: oklch(0.26 0 0);
+  --sl-status-deleted-icon: oklch(0.37 0 0);
+
+  /* Semantic — Surface */
   --sl-surface-default: oklch(0.235 0 0);
   --sl-surface-raised: oklch(0.26 0 0);
   --sl-surface-overlay: oklch(0.28 0 0);
   --sl-surface-inset: oklch(0.19 0 0);
 
+  /* Semantic — Text */
   --sl-text-default: oklch(0.93 0 0);
   --sl-text-muted: oklch(0.70 0 0);
   --sl-text-disabled: oklch(0.45 0 0);
   --sl-text-inverse: oklch(0.14 0 0);
 
+  /* Semantic — Border */
   --sl-border-default: oklch(0.37 0 0);
   --sl-border-strong: oklch(0.55 0 0);
   --sl-border-subtle: oklch(0.26 0 0);
 
+  /* Semantic — Interactive */
   --sl-interactive-primary-bg: oklch(0.86 0 0);
   --sl-interactive-primary-text: oklch(0.14 0 0);
   --sl-interactive-primary-border: oklch(0.70 0 0);
@@ -122,33 +135,67 @@
   --sl-interactive-secondary-border: oklch(0.37 0 0);
   --sl-interactive-ghost-text: oklch(0.87 0 0);
 
-  --sl-brand-400: oklch(0.86 0 0);
-  --sl-brand-500: oklch(0.55 0 0);
-  --sl-brand-600: oklch(0.40 0 0);
-
-  /* Accent: light ink on dark canvas (inverse of the light theme) */
+  /* Semantic — Accent */
   --sl-accent-strong: oklch(0.93 0 0);
 
-  --sl-chart-grid-line: oklch(0.37 0 0);
-  --sl-chart-axis-label: oklch(0.70 0 0);
-  --sl-chart-tooltip-bg: oklch(0.14 0 0);
-
-  --sl-status-archived-bg: oklch(0.26 0 0);
-  --sl-status-archived-text: oklch(0.70 0 0);
-  --sl-status-archived-border: oklch(0.37 0 0);
-  --sl-status-archived-icon: oklch(0.55 0 0);
-
-  --sl-status-pending-bg: oklch(0.26 0 0);
-  --sl-status-pending-text: oklch(0.70 0 0);
-  --sl-status-pending-border: oklch(0.37 0 0);
-  --sl-status-pending-icon: oklch(0.55 0 0);
-
-  --sl-status-deleted-bg: oklch(0.19 0 0);
-  --sl-status-deleted-text: oklch(0.45 0 0);
-  --sl-status-deleted-border: oklch(0.26 0 0);
-  --sl-status-deleted-icon: oklch(0.37 0 0);
-
+  /* Data Freshness */
   --sl-freshness-stale-bg: oklch(0.26 0 0);
   --sl-freshness-stale-text: oklch(0.70 0 0);
   --sl-freshness-stale-icon: oklch(0.55 0 0);
+
+  /* Chart */
+  --sl-chart-grid-line: oklch(0.37 0 0);
+  --sl-chart-axis-label: oklch(0.70 0 0);
+  --sl-chart-tooltip-bg: oklch(0.14 0 0);
+}
+
+/* Foundation dark values inherited only by the explicit boring-dark name.
+ * These are not Boring-specific recolors of chart or information tokens. */
+[data-theme="boring-dark"] {
+  /* Status */
+  --sl-status-running-bg: #1e3a8a;
+  --sl-status-running-text: #93c5fd;
+  --sl-status-running-border: #1d4ed8;
+  --sl-status-running-icon: #60a5fa;
+  --sl-status-finished-bg: #064e3b;
+  --sl-status-finished-text: #6ee7b7;
+  --sl-status-finished-border: #047857;
+  --sl-status-finished-icon: #34d399;
+  --sl-status-crashed-bg: #7f1d1d;
+  --sl-status-crashed-text: #fca5a5;
+  --sl-status-crashed-border: #b91c1c;
+  --sl-status-crashed-icon: #f87171;
+  --sl-status-stopped-bg: #78350f;
+  --sl-status-stopped-text: #fcd34d;
+  --sl-status-stopped-border: #b45309;
+  --sl-status-stopped-icon: #fbbf24;
+  --sl-status-failed-bg: #7f1d1d;
+  --sl-status-failed-text: #fca5a5;
+  --sl-status-failed-border: #b91c1c;
+  --sl-status-failed-icon: #f87171;
+
+  /* Semantic — Interactive */
+  --sl-interactive-danger-bg: #dc2626;
+  --sl-interactive-danger-border: #b91c1c;
+
+  /* Data Freshness */
+  --sl-freshness-live-bg: #064e3b;
+  --sl-freshness-live-text: #6ee7b7;
+  --sl-freshness-live-icon: #34d399;
+  --sl-freshness-updating-bg: #1e3a8a;
+  --sl-freshness-updating-text: #93c5fd;
+  --sl-freshness-updating-icon: #60a5fa;
+
+  /* Chart */
+  --sl-chart-series-1: #60a5fa;
+
+  /* Semantic — Warning / Info */
+  --sl-semantic-warning-bg: #78350f;
+  --sl-semantic-warning-text: #fcd34d;
+  --sl-semantic-warning-border: #b45309;
+  --sl-semantic-warning-icon: #fbbf24;
+  --sl-semantic-info-bg: #1e3a8a;
+  --sl-semantic-info-text: #93c5fd;
+  --sl-semantic-info-border: #1d4ed8;
+  --sl-semantic-info-icon: #60a5fa;
 }

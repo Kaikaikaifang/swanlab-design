@@ -117,6 +117,30 @@ function buildDarkTree(node, inheritedType) {
   return Object.keys(result).length > 0 ? result : null
 }
 
+/**
+ * Build a complete theme by applying mode overrides in order to each leaf.
+ * Every token is present; consumers never need to deep-merge another theme.
+ */
+function buildResolvedTree(node, inheritedType, modes) {
+  const result = {}
+  for (const [key, val] of Object.entries(node)) {
+    if (key.startsWith('$') || val == null || typeof val !== 'object') continue
+    const type = val.$type ?? inheritedType
+    if ('$value' in val) {
+      let value = val.$value
+      for (const mode of modes) {
+        const override = val.$extensions?.modes?.[mode]
+        if (override != null) value = override
+      }
+      result[key] = toRnValue(value, type)
+    } else {
+      const sub = buildResolvedTree(val, type, modes)
+      if (Object.keys(sub).length > 0) result[key] = sub
+    }
+  }
+  return result
+}
+
 // ── TypeScript serialiser ─────────────────────────────────────────────────
 /**
  * Serialize a value tree to TypeScript object literal syntax.
@@ -152,19 +176,23 @@ function serialize(value, depth = 0) {
 }
 
 // ── Build trees ───────────────────────────────────────────────────────────
-const lightTree = buildLightTree(tokens, null)
-const darkTree  = buildDarkTree(tokens, null) ?? {}
+const lightTree       = buildLightTree(tokens, null)
+const darkTree        = buildDarkTree(tokens, null) ?? {}
+const boringTree      = buildResolvedTree(tokens, null, ['boring'])
+const boringDarkTree  = buildResolvedTree(tokens, null, ['dark', 'boring', 'boring-dark'])
 
 // ── Count stats ───────────────────────────────────────────────────────────
 function countLeaves(obj) {
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return 1
   return Object.values(obj).reduce((n, v) => n + countLeaves(v), 0)
 }
-const lightCount = countLeaves(lightTree)
-const darkCount  = countLeaves(darkTree)
+const lightCount      = countLeaves(lightTree)
+const darkCount       = countLeaves(darkTree)
+const boringCount     = countLeaves(boringTree)
+const boringDarkCount = countLeaves(boringDarkTree)
 
 // ── Generate TypeScript ───────────────────────────────────────────────────
-function generateTs(light, dark) {
+function generateTs(light, dark, boring, boringDark) {
   return [
     '/* SwanLab Design Tokens — theme.generated.ts',
     ' * Auto-generated from tokens.json (W3C DTCG)',
@@ -196,10 +224,20 @@ function generateTs(light, dark) {
     '/** Inferred type of the dark-mode overrides (deep partial). */',
     'export type ThemeDark = typeof themeDark',
     '',
+    '/** Fully resolved Boring Gray light theme; no consumer-side merge required. */',
+    `export const themeBoring = ${serialize(boring)} as const`,
+    '',
+    'export type ThemeBoring = typeof themeBoring',
+    '',
+    '/** Fully resolved Boring Gray dark theme (default → dark → boring → boring-dark). */',
+    `export const themeBoringDark = ${serialize(boringDark)} as const`,
+    '',
+    'export type ThemeBoringDark = typeof themeBoringDark',
+    '',
   ].join('\n')
 }
 
-const ts = generateTs(lightTree, darkTree)
+const ts = generateTs(lightTree, darkTree, boringTree, boringDarkTree)
 
 // ── Check mode ────────────────────────────────────────────────────────────
 if (CHECK_MODE) {
@@ -220,3 +258,4 @@ if (CHECK_MODE) {
 writeFileSync(TS_OUT, ts, 'utf8')
 console.log(`Written ${TS_OUT}`)
 console.log(`  ${lightCount} light tokens, ${darkCount} dark-mode overrides`)
+console.log(`  ${boringCount} boring tokens, ${boringDarkCount} boring-dark tokens (fully resolved)`)
