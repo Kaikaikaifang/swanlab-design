@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Button, StatusBadge, ChartPanel, PaginationBar } from '@swanlab/ui'
 import type { ExperimentStatus } from '@swanlab/core'
 import { formatMetricValue, formatDuration, seriesColorIndex } from '@swanlab/core'
+import { themeBoring, themeBoringDark } from '@swanlab/core/theme'
 
 const STATUSES: ExperimentStatus[] = [
   'running', 'finished', 'crashed', 'stopped',
@@ -130,6 +131,22 @@ export default function App() {
           <p>formatMetricValue(12345.6) → {formatMetricValue(12345.6)}</p>
           <p>formatDuration(3_723_000) → {formatDuration(3_723_000)}</p>
           <p>seriesColorIndex(9) → {seriesColorIndex(9)}</p>
+        </div>
+      </section>
+
+      {/* ── RN Boring theme output ── */}
+      <section className="mb-10">
+        <h2 className="text-lg font-semibold mb-4">RN Boring theme output</h2>
+        <p className="text-sm text-[var(--sl-text-muted)] mb-3">
+          themeBoring / themeBoringDark 都是完整主题，消费方不需要自行 merge。
+        </p>
+        <div className="space-y-1 text-sm font-mono text-[var(--sl-text-muted)]">
+          <p>themeBoring.color.brand["500"] → {themeBoring.color.brand["500"]}</p>
+          <p>themeBoring.color.brand["600"] → {themeBoring.color.brand["600"]}</p>
+          <p>themeBoring.color.accent.strong → {themeBoring.color.accent.strong}</p>
+          <p>themeBoringDark.color.brand["500"] → {themeBoringDark.color.brand["500"]}</p>
+          <p>themeBoringDark.color.brand["600"] → {themeBoringDark.color.brand["600"]}</p>
+          <p>themeBoringDark.color.accent.strong → {themeBoringDark.color.accent.strong}</p>
         </div>
       </section>
     </div>
