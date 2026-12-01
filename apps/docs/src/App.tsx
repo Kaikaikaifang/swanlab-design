@@ -138,7 +138,7 @@ export default function App() {
       <section className="mb-10">
         <h2 className="text-lg font-semibold mb-4">RN Boring theme output</h2>
         <p className="text-sm text-[var(--sl-text-muted)] mb-3">
-          themeBoring / themeBoringDark 都是完整主题，消费方不需要自行 merge。
+          themeBoring / themeBoringDark 都是完整主题，消费方不需要自行 merge；颜色已转换为 RN 可解析的 hex。
         </p>
         <div className="space-y-1 text-sm font-mono text-[var(--sl-text-muted)]">
           <p>themeBoring.color.brand["500"] → {themeBoring.color.brand["500"]}</p>

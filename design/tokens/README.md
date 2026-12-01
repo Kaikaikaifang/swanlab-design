@@ -40,8 +40,14 @@ Loading `theme-boring.css` after `foundation.css` makes Boring Gray the default 
 
 Run `pnpm tokens:build:rn` to generate `packages/core/src/theme.generated.ts` with all four exports above.
 
+## RN color output
+
+Only tokens whose resolved DTCG type is `color` enter the color converter. OKLCH is converted through OKLab and linear sRGB to gamma-encoded `#rrggbb` (or `#rrggbbaa`), using per-channel `[0,1]` clipping for out-of-gamut values. Existing hex colors and all non-color values stay unchanged; CSS continues to use the original OKLCH strings.
+
+The generator includes reference assertions for default yellow, Boring neutrals, alpha, gamut clipping and non-color payloads. `tokens:check:rn` additionally traverses every color leaf in all four exports with `@react-native/normalize-colors`, so an unsupported CSS-only color cannot silently reach a StyleSheet.
+
 ## Drift checks
 
 - `pnpm tokens:check` fails when either CSS file differs from `tokens.json`.
-- `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`.
+- `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`, any color leaf is not RN-parseable, or a reference/shape assertion fails.
 - `pnpm tokens:contrast` checks chart-series contrast independently of theme generation.
