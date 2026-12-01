@@ -143,6 +143,9 @@
   --sl-interactive-danger-text: #ffffff;
   --sl-interactive-danger-border: #dc2626;
 
+  /* ── Semantic — Accent ─────────────────────────────────── */
+  --sl-accent-strong: oklch(0.637 0.13 92.64);
+
   /* ── Data Freshness ────────────────────────────────────── */
   --sl-freshness-live-bg: #d1fae5;
   --sl-freshness-live-text: #047857;
@@ -327,6 +330,9 @@
   --sl-interactive-ghost-text: #e7e5e4;
   --sl-interactive-danger-bg: #dc2626;
   --sl-interactive-danger-border: #b91c1c;
+
+  /* Semantic — Accent */
+  --sl-accent-strong: oklch(0.637 0.13 92.64);
 
   /* Data Freshness */
   --sl-freshness-live-bg: #064e3b;

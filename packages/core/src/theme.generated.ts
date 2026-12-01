@@ -178,6 +178,9 @@ export const theme = {
         border: "#dc2626",
       },
     },
+    accent: {
+      strong: "oklch(0.637 0.13 92.64)",
+    },
     freshness: {
       live: {
         bg: "#d1fae5",
@@ -421,6 +424,9 @@ export const themeDark = {
         bg: "#dc2626",
         border: "#b91c1c",
       },
+    },
+    accent: {
+      strong: "oklch(0.637 0.13 92.64)",
     },
     freshness: {
       live: {
