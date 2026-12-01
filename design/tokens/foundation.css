@@ -173,6 +173,7 @@
   --sl-chart-grid-line: #e7e5e4;
   --sl-chart-axis-label: #78716c;
   --sl-chart-tooltip-bg: #292524;
+  --sl-chart-tooltip-text: #fafaf9;
 
   /* ── Semantic — Warning / Info ─────────────────────────── */
   --sl-semantic-warning-bg: #fef3c7;
@@ -354,6 +355,7 @@
   --sl-chart-grid-line: #44403c;
   --sl-chart-axis-label: #a8a29e;
   --sl-chart-tooltip-bg: #1c1917;
+  --sl-chart-tooltip-text: #fafaf9;
 
   /* Semantic — Warning / Info */
   --sl-semantic-warning-bg: #78350f;

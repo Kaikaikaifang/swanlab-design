@@ -23,4 +23,18 @@ describe('Section icon and action semantics', () => {
     fireEvent.click(button)
     expect(onAdd).toHaveBeenCalledTimes(1)
   })
+
+  it('preserves collapse state and the multi-column API', () => {
+    render(
+      <Section title="Metrics" collapsible defaultCollapsed columns={3}>
+        <div>Chart</div>
+      </Section>,
+    )
+
+    const button = screen.getByRole('button', { name: '展开' })
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(screen.getByRole('button', { name: '折叠' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('Chart')).toBeInTheDocument()
+  })
 })

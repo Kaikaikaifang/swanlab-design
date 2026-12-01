@@ -160,6 +160,37 @@ test('Recharts follows Boring light and dark series tokens', async ({ page }) =>
   await expect.poll(() => curve.evaluate(node => getComputedStyle(node).stroke)).toBe('rgb(96, 165, 250)')
 })
 
+for (const theme of ['dark', 'boring-dark']) {
+  test(`Recharts tooltip text stays readable on ${theme}`, async ({ page }) => {
+    await page.getByRole('button', { name: 'Recharts' }).click()
+    await page.evaluate(value => {
+      const apply = (node: Element) => { (node as HTMLElement).dataset.theme = value }
+      apply(document.documentElement)
+      document.querySelectorAll('[data-theme]').forEach(apply)
+    }, theme)
+
+    const primary = page.locator('#behavior-line-chart .recharts-wrapper')
+    const box = await primary.boundingBox()
+    if (!box) throw new Error('Primary Recharts chart has no layout box')
+    await page.mouse.move(box.x + Math.min(200, box.width / 2), box.y + 80)
+    const tooltip = primary.locator('.recharts-default-tooltip')
+    await expect(tooltip).toBeVisible()
+    expect(await tooltip.evaluate(node => getComputedStyle(node).color)).toBe('rgb(250, 250, 249)')
+    expect(await tooltip.evaluate(node => getComputedStyle(node).backgroundColor)).not.toBe('rgb(250, 250, 249)')
+  })
+}
+
+test('Section keeps three columns wide and converges to one readable column at 390px', async ({ page }) => {
+  const cards = page.locator('#section-fixture .section-card')
+  await expect(cards).toHaveCount(3)
+  expect(await cards.first().evaluate(node => getComputedStyle(node.parentElement!).gridTemplateColumns.split(' ').length)).toBe(3)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await cards.first().evaluate(node => getComputedStyle(node.parentElement!).gridTemplateColumns.split(' ').length)).toBe(1)
+  expect((await cards.first().boundingBox())?.width).toBeGreaterThan(300)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
 test('Section uses a decorative Lucide icon with currentColor and a native text label', async ({ page }) => {
   const button = page.getByRole('button', { name: '添加' })
   const icon = button.locator('svg')
