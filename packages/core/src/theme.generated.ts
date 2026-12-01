@@ -383,7 +383,7 @@ export const themeDark = {
       },
       deleted: {
         bg: "#1c1917",
-        text: "#57534e",
+        text: "#a8a29e",
         border: "#292524",
         icon: "#44403c",
       },
@@ -923,7 +923,7 @@ export const themeBoringDark = {
       },
       deleted: {
         bg: "#141414",
-        text: "#555555",
+        text: "#9e9e9e",
         border: "#242424",
         icon: "#404040",
       },

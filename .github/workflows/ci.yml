@@ -21,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -50,7 +50,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'pnpm'
 
       - name: Install dependencies
@@ -64,3 +64,15 @@ jobs:
 
       - name: Typecheck @swanlab/ui
         run: pnpm --filter @swanlab/ui typecheck
+
+      - name: Build core / ui / docs
+        run: pnpm -r build
+
+      - name: Component behavior tests
+        run: pnpm test
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser acceptance tests
+        run: pnpm test:browser

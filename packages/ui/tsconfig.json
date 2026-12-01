@@ -8,6 +8,7 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
+    "types": ["vitest/globals", "@testing-library/jest-dom/vitest"],
     "outDir": "./dist",
     "rootDir": "./src"
   },

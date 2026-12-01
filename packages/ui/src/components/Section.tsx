@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Plus } from 'lucide-react'
 
 import styles from './Section.module.css'
 
@@ -60,7 +61,7 @@ export function Section({
           {headerActions}
           {onAdd && (
             <button type="button" className={styles.addBtn} onClick={onAdd}>
-              <span aria-hidden="true">＋</span>
+              <Plus className={styles.addIcon} aria-hidden="true" size={16} strokeWidth={2} />
               {addLabel}
             </button>
           )}
