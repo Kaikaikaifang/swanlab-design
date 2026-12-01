@@ -125,3 +125,17 @@ Then use the design-system shortcuts in your markup:
 ## Contributing
 
 Read the [documentation index](docs/index.md) before making changes. For component additions, follow the component contract in [design/components/README.md](design/components/README.md). Token changes go in `tokens.json` first; run `pnpm tokens:build` to propagate to `foundation.css`.
+
+---
+
+## Delivery and branch protection
+
+All new frontend repositories protect `refs/heads/main` with Stamp's `release-refs` rule in `enforce` mode. Agents must work on feature branches and land changes through reviewed pull requests; direct creation, movement or deletion of `main` by an agent is refused.
+
+This currently covers `swanlab-design`, `swanlab-web`, `swanlab-mobile` and `swanlab-desktop`. Apply the same default whenever another frontend repository is created:
+
+```bash
+stamp repo guard release-refs --add refs/heads/main --mode enforce -R Kaikaikaifang/<repository>
+```
+
+A server owner/admin must enable the rule. Normal Stamp-reviewed PR merges remain the delivery path.
