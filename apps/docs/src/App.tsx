@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
-import { Button, StatusBadge, ChartPanel, PaginationBar } from '@swanlab/ui'
-import type { ExperimentStatus } from '@swanlab/core'
+import { Button, StatusBadge, ChartPanel, PaginationBar, Tabs, LineChart, Section } from '@swanlab/ui'
+import type { ExperimentStatus, MetricSeries } from '@swanlab/core'
 import { formatMetricValue, formatDuration, seriesColorIndex } from '@swanlab/core'
 import { themeBoring, themeBoringDark } from '@swanlab/core/theme'
 
@@ -9,9 +9,17 @@ const STATUSES: ExperimentStatus[] = [
   'archived', 'pending', 'deleted', 'failed',
 ]
 
+const DEMO_SERIES: MetricSeries[] = [{
+  key: 'loss',
+  experimentId: 'docs-demo',
+  experimentName: 'demo',
+  points: Array.from({ length: 1500 }, (_, step) => ({ step, value: Math.sin(step / 30) + step / 1500 })),
+}]
+
 export default function App() {
   const [offsetPage, setOffsetPage] = useState(1)
   const [cursorPage, setCursorPage] = useState(1)
+  const [demoTab, setDemoTab] = useState('overview')
 
   return (
     <div
@@ -92,6 +100,26 @@ export default function App() {
         >
           <PaginationBar mode="offset" page={2} pages={6} total={112} size={20} onPageChange={() => {}} />
         </div>
+      </section>
+
+      {/* ── Behavior fixtures ── */}
+      <section className="mb-10">
+        <h2 className="text-lg font-semibold mb-4">Behavior fixtures</h2>
+        <Tabs
+          items={[
+            { value: 'overview', label: '概览' },
+            { value: 'charts', label: '图表' },
+            { value: 'logs', label: '日志' },
+          ]}
+          value={demoTab}
+          onChange={setDemoTab}
+        />
+        <div id="behavior-line-chart" style={{ maxWidth: 720 }}>
+          <LineChart series={DEMO_SERIES} maxPoints={300} height={180} />
+        </div>
+        <Section title="指标分区" onAdd={() => {}}>
+          <p className="text-sm text-[var(--sl-text-muted)]">Section Lucide icon smoke fixture</p>
+        </Section>
       </section>
 
       {/* ── StatusBadge ── */}

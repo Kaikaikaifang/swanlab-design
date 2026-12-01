@@ -240,6 +240,12 @@ When `comparisonMode === true`, each experiment's series uses the next color fro
 
 ---
 
+## Iconography
+
+See [Icon Baseline](./icons.md) for Lucide semantics, currentColor, sizing and accessible-label rules.
+
+---
+
 ## Pending Component Specs
 
 The following components will be fully specified in Phase 0c scenario validation, once the backing data contracts and user tasks are confirmed:

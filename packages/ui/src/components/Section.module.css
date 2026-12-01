@@ -94,6 +94,11 @@
   transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
 }
 
+.addIcon {
+  flex-shrink: 0;
+  color: currentColor;
+}
+
 .addBtn:hover {
   color: var(--sl-brand-600);
   border-color: var(--sl-brand-500);

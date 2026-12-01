@@ -54,4 +54,13 @@ The end of `theme-boring.css` contains the semantic alias layer for raft-ui 0.10
 
 - `pnpm tokens:check` fails when either CSS file differs from `tokens.json`, or the raft compatibility effective-value/contrast guard fails.
 - `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`, any color leaf is not RN-parseable, or a reference/shape assertion fails.
-- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation.
+- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation, then checks 64 text/interaction/status pairs across default light/dark and Boring light/dark.
+
+## Contrast corrections
+
+The deleted-status dark text was corrected without changing its muted semantic role:
+
+- default dark: `#57534e` → `#a8a29e`, measured **2.29:1 → 6.93:1** on `#1c1917`.
+- Boring Dark: `oklch(0.45 0 0)` → `oklch(0.70 0 0)`, measured **2.48:1 → 6.91:1** on `oklch(0.19 0 0)`.
+
+All 64 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
