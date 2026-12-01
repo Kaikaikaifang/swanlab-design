@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, StatusBadge, ChartPanel } from '@swanlab/ui'
+import { Button, StatusBadge, ChartPanel, PaginationBar } from '@swanlab/ui'
 import type { ExperimentStatus } from '@swanlab/core'
 import { formatMetricValue, formatDuration, seriesColorIndex } from '@swanlab/core'
 
@@ -9,7 +9,8 @@ const STATUSES: ExperimentStatus[] = [
 ]
 
 export default function App() {
-  const [loading, setLoading] = useState(false)
+  const [offsetPage, setOffsetPage] = useState(1)
+  const [cursorPage, setCursorPage] = useState(1)
 
   return (
     <div
@@ -33,6 +34,62 @@ export default function App() {
           <Button variant="primary" size="lg">Large</Button>
           <Button variant="primary" loading>Loading</Button>
           <Button variant="primary" disabled>Disabled</Button>
+        </div>
+      </section>
+
+      {/* ── PaginationBar ── */}
+      <section className="mb-10">
+        <h2 className="text-lg font-semibold mb-4">PaginationBar</h2>
+
+        <h3 className="text-sm font-semibold mb-2">Offset · controlled</h3>
+        <PaginationBar
+          mode="offset"
+          page={offsetPage}
+          pages={12}
+          total={231}
+          size={20}
+          onPageChange={setOffsetPage}
+        />
+
+        <h3 className="text-sm font-semibold mt-6 mb-2">Cursor · controlled</h3>
+        <p className="text-sm text-[var(--sl-text-muted)]">
+          模拟请求序号：{cursorPage} / 5（仅用于演示 hasPrevious / hasNext）
+        </p>
+        <PaginationBar
+          mode="cursor"
+          hasPrevious={cursorPage > 1}
+          hasNext={cursorPage < 5}
+          onPrevious={() => setCursorPage(page => Math.max(1, page - 1))}
+          onNext={() => setCursorPage(page => Math.min(5, page + 1))}
+        />
+
+        <h3 className="text-sm font-semibold mt-6 mb-2">首尾页与空结果</h3>
+        <PaginationBar mode="offset" page={1} pages={8} total={160} size={20} onPageChange={() => {}} />
+        <PaginationBar mode="offset" page={8} pages={8} total={160} size={20} onPageChange={() => {}} />
+        <PaginationBar mode="offset" page={1} pages={0} total={0} size={20} onPageChange={() => {}} />
+
+        <h3 className="text-sm font-semibold mt-6 mb-2">Loading</h3>
+        <PaginationBar
+          mode="offset"
+          page={3}
+          pages={8}
+          total={160}
+          size={20}
+          loading
+          onPageChange={() => {}}
+        />
+
+        <h3 className="text-sm font-semibold mt-6 mb-2">360px 窄容器</h3>
+        <div
+          style={{
+            width: 360,
+            maxWidth: '100%',
+            padding: 'var(--sl-space-2)',
+            border: '1px solid var(--sl-border-default)',
+            borderRadius: 'var(--sl-radius-lg)',
+          }}
+        >
+          <PaginationBar mode="offset" page={2} pages={6} total={112} size={20} onPageChange={() => {}} />
         </div>
       </section>
 

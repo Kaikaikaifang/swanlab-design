@@ -153,40 +153,46 @@ interface StatusBadgeProps {
 
 ## PaginationBar — Component Spec
 
-Dual-mode: works with both offset-based and cursor-based pagination.
+Controlled pagination for paginated rows. It does not fetch data, own URL state, or reset queries.
 
 ### Props
 
 ```ts
-type OffsetPagination = {
-  mode: 'offset'
-  page: number
-  pageSize: number
-  total: number          // -1 if unknown
-  onPageChange: (page: number) => void
-  onPageSizeChange?: (size: number) => void
-}
-
-type CursorPagination = {
-  mode: 'cursor'
-  hasNext: boolean
-  hasPrev: boolean
-  onNext: () => void
-  onPrev: () => void
-}
-
-type PaginationBarProps = (OffsetPagination | CursorPagination) & {
-  size?: 'sm' | 'md'
+type CommonProps = {
+  loading?: boolean
   disabled?: boolean
+  className?: string
+}
+
+type OffsetPaginationBarProps = CommonProps & {
+  mode: 'offset'
+  page: number             // 1-based
+  pages: number            // >= 0; zero means no results
+  total: number            // >= 0
+  size: number             // > 0; range summary only
+  onPageChange: (page: number) => void
+}
+
+type CursorPaginationBarProps = CommonProps & {
+  mode: 'cursor'
+  hasPrevious: boolean
+  hasNext: boolean
+  onPrevious: () => void
+  onNext: () => void
 }
 ```
 
 ### Rules
 
-- When `mode === 'offset'` and `total === -1`, hide the total count label; show only page navigation.
-- Filter or sort changes **must** reset to page 1 (offset mode) or the first cursor (cursor mode). The parent component is responsible for triggering this reset; `PaginationBar` exposes an `onReset` callback for this.
-- Page size options: `[20, 50, 100]`. Default: `50`.
-- On mobile breakpoints, collapse to previous/next arrows only (no page number list).
+- Previous/next are native buttons. Loading, disabled and boundary states prevent every invalid callback; offset mode never emits the current page or a page outside `1...pages`.
+- Offset mode shows `第 start–end 条，共 total 条` and `第 page / pages 页`. When `total=0` or `pages=0`, it shows only the total and disables both controls.
+- Cursor mode never invents a page number or total unknown to the data contract.
+- `size` is not a page-size selector. Phase 4 uses a consumer-owned fixed page size (20 for experiment lists, always ≤100).
+- Search/filter/sort changes reset page 1 or the first cursor in the consumer. The component intentionally has no `onReset` callback.
+- Direct page jumping is outside the first version. A consumer may call `onPageChange(n)` from its own input; promote that input only when repeated cross-client use justifies it.
+- At ≤480px the summary and controls wrap, the current-page label remains readable, and buttons have at least 44px touch height. The page must not gain horizontal overflow.
+
+See [Experiment List — State & Responsive Spec](./experiment-list.md) for the surrounding loading, empty, error, URL and navigation contracts.
 
 ---
 
