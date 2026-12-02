@@ -7,7 +7,11 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["vite/client"]
+    "types": ["vite/client"],
+    "paths": {
+      // The token preset lives outside this package but is typechecked here as its reference consumer.
+      "unocss": ["./node_modules/unocss"]
+    }
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "vite.config.ts", "uno.config.ts", "../../design/tokens/uno-preset.ts"]
 }

@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -301,4 +301,37 @@ test('Section uses a decorative Lucide icon with currentColor and a native text 
   await expect(icon).toHaveClass(/lucide-plus/)
   expect(await icon.evaluate(node => getComputedStyle(node).color)).toBe(await button.evaluate(node => getComputedStyle(node).color))
   expect(await button.textContent()).not.toContain('＋')
+})
+
+// ── Gallery page layer (utility CSS from the design system preset) ─────────
+
+const galleryRoot = (page: Page) => page.locator('#root > div[data-theme]')
+
+test('gallery page layer carries the token surface, spacing and fonts', async ({ page }) => {
+  const root = galleryRoot(page)
+  // Before apps/docs wired presetSwanLab() these utilities were inert: no padding, no page
+  // surface, browser defaults everywhere, while every component-level check stayed green.
+  const styles = await root.evaluate(node => {
+    const computed = getComputedStyle(node)
+    return { padding: computed.padding, background: computed.backgroundColor, color: computed.color, font: computed.fontFamily }
+  })
+  expect(styles.padding).toBe('32px')
+  expect(styles.background).toBe('rgb(255, 255, 255)') // --sl-surface-default, Boring
+  expect(styles.color).toBe('oklch(0.14 0 0)') // --sl-text-default
+  expect(styles.font).toContain('Space Grotesk') // --sl-font-sans
+  expect(await page.locator('section').first().evaluate(node => getComputedStyle(node).marginBottom)).toBe('40px')
+  expect(await page.locator('h2').first().evaluate(node => getComputedStyle(node).marginBottom)).toBe('16px')
+  expect(await page.locator('.flex.flex-wrap').first().evaluate(node => getComputedStyle(node).display)).toBe('flex')
+})
+
+test('gallery page surface and text follow data-theme=boring-dark', async ({ page }) => {
+  const root = galleryRoot(page)
+  await page.evaluate(() => {
+    const apply = (node: Element) => node.setAttribute('data-theme', 'boring-dark')
+    apply(document.documentElement)
+    document.querySelectorAll('[data-theme]').forEach(apply)
+  })
+  await expect.poll(() => root.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('oklch(0.235 0 0)')
+  expect(await root.evaluate(node => getComputedStyle(node).color)).toBe('oklch(0.93 0 0)')
+  expect(await page.locator('p.text-sm').first().evaluate(node => getComputedStyle(node).color)).toBe('oklch(0.7 0 0)')
 })
