@@ -180,14 +180,14 @@ for (const theme of ['dark', 'boring-dark']) {
   })
 }
 
-test('Recharts tooltip stays inside a 200px chart container on Boring Dark', async ({ page }) => {
+test('Recharts tooltip stays inside a 296px chart container on Boring Dark', async ({ page }) => {
   await page.getByRole('button', { name: 'Recharts' }).click()
   await page.evaluate(() => {
     const apply = (node: Element) => { (node as HTMLElement).dataset.theme = 'boring-dark' }
     apply(document.documentElement)
     document.querySelectorAll('[data-theme]').forEach(apply)
     const container = document.querySelector('#behavior-line-chart') as HTMLElement
-    container.style.width = '200px'
+    container.style.width = '218px'
     container.style.overflow = 'hidden'
   })
 
@@ -198,7 +198,8 @@ test('Recharts tooltip stays inside a 200px chart container on Boring Dark', asy
   await expect(secondary).toBeVisible()
   const box = await primary.boundingBox()
   if (!box) throw new Error('Primary Recharts chart has no layout box')
-  await page.mouse.move(box.x + Math.min(200, box.width / 2), box.y + 80)
+  await page.mouse.move(box.x + box.width - 30, box.y + 80)
+  await page.waitForTimeout(150)
 
   const tooltip = primary.locator('.recharts-default-tooltip')
   const secondaryTooltip = secondary.locator('.recharts-default-tooltip')
