@@ -137,6 +137,8 @@ export default function RechartsLineChart({
             labelStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             itemStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             cursor={{ stroke: 'var(--sl-chart-axis-label)' }}
+            allowEscapeViewBox={{ x: false, y: false }}
+            position={{ x: 8, y: 8 }}
           />
           {showLegend && model.length > 0 && (
             <Legend

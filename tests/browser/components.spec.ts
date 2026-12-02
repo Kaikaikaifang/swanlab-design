@@ -180,6 +180,45 @@ for (const theme of ['dark', 'boring-dark']) {
   })
 }
 
+test('Recharts tooltip stays inside a 296px chart container on Boring Dark', async ({ page }) => {
+  await page.getByRole('button', { name: 'Recharts' }).click()
+  await page.evaluate(() => {
+    const apply = (node: Element) => { (node as HTMLElement).dataset.theme = 'boring-dark' }
+    apply(document.documentElement)
+    document.querySelectorAll('[data-theme]').forEach(apply)
+    const container = document.querySelector('#behavior-line-chart') as HTMLElement
+    container.style.width = '296px'
+    container.style.overflow = 'hidden'
+  })
+
+  const primary = page.locator('#behavior-line-chart .recharts-wrapper')
+  const secondary = page.locator('#behavior-line-chart-secondary .recharts-wrapper')
+  const box = await primary.boundingBox()
+  if (!box) throw new Error('Primary Recharts chart has no layout box')
+  await page.mouse.move(box.x + Math.min(200, box.width / 2), box.y + 80)
+
+  const tooltip = primary.locator('.recharts-default-tooltip')
+  const secondaryTooltip = secondary.locator('.recharts-default-tooltip')
+  await expect(tooltip).toBeVisible()
+  await expect(secondaryTooltip).toBeVisible()
+  await expect(tooltip).toContainText('loss')
+  await expect(secondaryTooltip).toContainText('accuracy')
+
+  const chartRect = await primary.evaluate(node => {
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return { x, y, width, height }
+  })
+  const tooltipRect = await tooltip.evaluate(node => {
+    const { x, y, width, height } = node.getBoundingClientRect()
+    return { x, y, width, height }
+  })
+  expect(tooltipRect.x).toBeGreaterThanOrEqual(chartRect.x)
+  expect(tooltipRect.y).toBeGreaterThanOrEqual(chartRect.y)
+  expect(tooltipRect.x + tooltipRect.width).toBeLessThanOrEqual(chartRect.x + chartRect.width)
+  expect(tooltipRect.y + tooltipRect.height).toBeLessThanOrEqual(chartRect.y + chartRect.height)
+  expect(await tooltip.evaluate(node => getComputedStyle(node).color)).toBe('rgb(250, 250, 249)')
+})
+
 test('Section keeps three columns wide and converges to one readable column at 390px', async ({ page }) => {
   const cards = page.locator('#section-fixture .section-card')
   await expect(cards).toHaveCount(3)
