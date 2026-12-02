@@ -89,6 +89,11 @@ const TOOLTIP_STYLE = {
   fontSize: 'var(--sl-text-xs)',
 }
 
+function formatTooltipValue(value: unknown): string {
+  const numeric = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(numeric) ? formatMetricValue(numeric, 3) : String(value)
+}
+
 // ── Recharts renderer ─────────────────────────────────────────────────────
 
 export type RechartsLineChartProps = Omit<LineChartProps, 'renderer'>
@@ -137,6 +142,9 @@ export default function RechartsLineChart({
             labelStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             itemStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             cursor={{ stroke: 'var(--sl-chart-axis-label)' }}
+            formatter={formatTooltipValue}
+            allowEscapeViewBox={{ x: false, y: false }}
+            position={{ x: 8, y: 8 }}
           />
           {showLegend && model.length > 0 && (
             <Legend
