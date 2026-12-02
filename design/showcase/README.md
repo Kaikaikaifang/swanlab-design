@@ -16,8 +16,8 @@ SwanLab 的设计系统是给三端（Web、Desktop、Mobile）共用的产品�
 // 1. raft-ui 的样式（项目里的 raft-ui.css 含 @import 'tailwindcss'）
 import '@/styles/raft-ui.css'
 // 2. 设计系统的 token：兼容别名必须盖在 raft-ui 的 token 值之上
-import '@swanlab/foundation.css'      // design/tokens/foundation.css
-import '@swanlab/theme-boring.css'    // design/tokens/theme-boring.css
+import '@swanlab/foundation.css'
+import '@swanlab/theme-boring.css'
 // 3. 组件样式
 import '@swanlab/ui/styles'
 

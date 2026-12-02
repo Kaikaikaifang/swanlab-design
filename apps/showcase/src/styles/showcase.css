@@ -16,6 +16,16 @@ body,
   min-height: 100%;
 }
 
+/* An island frame sizes to its content and never shows a scrollbar of its own. */
+html[data-standalone] {
+  min-height: 0;
+  overflow: hidden;
+}
+html[data-standalone] body,
+html[data-standalone] #root {
+  min-height: 0;
+}
+
 body {
   margin: 0;
   font-family: var(--sans-font);
@@ -39,16 +49,6 @@ body {
 .dark .showcase-frame {
   --layer-frame: var(--sl-surface-raised);
   --line-seam: var(--sl-border-default);
-}
-
-/* An example canvas: its own theme scope. The class + attribute pair is what the
-   host sets, so light/dark islands resolve exactly like a page in that mode. */
-.theme-scope {
-  color: var(--sl-text-default);
-  color-scheme: light;
-}
-.theme-scope.dark {
-  color-scheme: dark;
 }
 
 /* ── Prose (Markdown) ─────────────────────────────────────────────────── */
@@ -190,6 +190,10 @@ input[type='range'] {
   border: 0;
   padding: 0;
   font-size: inherit;
+}
+.prose-swanlab pre.prose-pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* Code and token tables inside blocks */

@@ -28,7 +28,7 @@ const embed = params.get('embed')
 if (embed) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <EmbedView path={embed} mode={params.get('mode') === 'dark' ? 'dark' : 'light'} />
+      <EmbedView path={embed} mode={params.get('mode') === 'dark' ? 'dark' : 'light'} frame={params.get('frame') === 'phone' ? 'phone' : 'island'} />
     </StrictMode>,
   )
 } else {

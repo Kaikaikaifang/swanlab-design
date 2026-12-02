@@ -95,6 +95,12 @@ export function Markdown({ page, body }: { page: DocPage; body: string }) {
       h2: ({ children }: { children?: React.ReactNode }) => <h2 id={slugify(childText(children))}>{children}</h2>,
       h3: ({ children }: { children?: React.ReactNode }) => <h3 id={slugify(childText(children))}>{children}</h3>,
       h4: ({ children }: { children?: React.ReactNode }) => <h4 id={slugify(childText(children))}>{children}</h4>,
+      // A short block (an import line) wraps on a phone; a long one keeps its scrollbar.
+      pre: ({ children }: { children?: React.ReactNode }) => {
+        const text = childText(children)
+        const longest = Math.max(...text.split('\n').map(line => line.length), 0)
+        return <pre className={longest > 80 ? 'prose-pre-scroll' : 'prose-pre-wrap'}>{children}</pre>
+      },
       table: ({ children }: { children?: React.ReactNode }) => (
         <div className="overflow-x-auto">
           <table>{children}</table>

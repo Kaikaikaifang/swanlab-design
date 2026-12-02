@@ -155,8 +155,12 @@ export function HomeRoute() {
   return <HomeView page={homePage} />
 }
 
-/** `index.html?embed=<example>&mode=light|dark`: one composition at phone width, nothing else. */
-export function EmbedView({ path, mode }: { path: string; mode: 'light' | 'dark' }) {
+/**
+ * `index.html?embed=<example>&mode=light|dark&frame=island|phone`: one composition alone,
+ * the theme on this frame's own <html>. An island frame reports its content height and
+ * never scrolls; a phone frame is 375px wide and scrolls like a page.
+ */
+export function EmbedView({ path, mode, frame }: { path: string; mode: 'light' | 'dark'; frame: 'island' | 'phone' }) {
   useEffect(() => {
     const root = document.documentElement
     root.setAttribute('data-theme', mode === 'dark' ? 'boring-dark' : 'boring')
@@ -165,8 +169,28 @@ export function EmbedView({ path, mode }: { path: string; mode: 'light' | 'dark'
     root.dataset.standalone = ''
     document.body.dataset.standalone = ''
   }, [mode])
+
+  // Content height to the parent, whenever the composition or the frame's width changes.
+  useEffect(() => {
+    if (frame !== 'island') return
+    // The content's height, not the document's: the document never reports less than the
+    // frame's current height, which would pin the frame to its placeholder size.
+    const report = () => {
+      const height = Math.ceil(document.getElementById('root')?.getBoundingClientRect().height ?? 0)
+      if (height > 0) parent.postMessage({ source: 'swanlab-showcase-embed', embed: path, mode, height }, '*')
+    }
+    const observer = new ResizeObserver(report)
+    observer.observe(document.body)
+    window.addEventListener('load', report)
+    report()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('load', report)
+    }
+  }, [path, mode, frame])
+
   return (
-    <ThemeScope mode={mode} className="flex min-h-dvh w-full flex-col items-center justify-center-safe bg-layer-canvas p-4">
+    <ThemeScope mode={mode} className="flex w-full flex-col items-center justify-center-safe bg-layer-canvas p-4">
       <LazyExample path={path} />
     </ThemeScope>
   )

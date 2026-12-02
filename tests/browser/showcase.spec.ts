@@ -76,30 +76,81 @@ test('every page in the sidebar renders, has no console errors and fits a phone'
   }
 })
 
-test('an example block pins light and dark side by side, opens a phone frame and shows its code', async ({ page }) => {
+type FrameState = { attr: string | null; cls: string; bg: string; color: string }
+const frameState = (frame: any): Promise<FrameState> =>
+  frame.evaluate(() => {
+    const scope = document.querySelector('.theme-scope') ?? document.body
+    const style = getComputedStyle(scope)
+    return { attr: document.documentElement.getAttribute('data-theme'), cls: document.documentElement.className, bg: style.backgroundColor, color: style.color }
+  })
+const frameFor = (page: Page, path: string, mode: string, kind: string) =>
+  page.frames().find(frame => frame.url().includes(`embed=${encodeURIComponent(path)}&mode=${mode}&frame=${kind}`))
+/** A frame appears once its document loads; wait for it rather than reading a snapshot. */
+async function expectFrame(page: Page, path: string, mode: string, kind: string) {
+  await expect.poll(() => Boolean(frameFor(page, path, mode, kind))).toBe(true)
+  return frameFor(page, path, mode, kind)!
+}
+
+test('an example block pins light and dark in frames of their own, opens a phone frame and shows its code', async ({ page }) => {
   await page.goto('/#/components/button')
   const block = page.locator('figure').first()
-  await expect(block.locator('.theme-scope')).toHaveCount(1)
+  // Page mode renders inline and follows the site; the selected toolbar label is inverse ink.
   await expect(block.getByRole('radio', { name: 'Page' })).toBeChecked()
-  // The selected sticker is neutral ink in Boring; its label must be the inverse token, not ink on ink.
   expect(await block.getByRole('radio', { name: 'Page' }).evaluate(node => getComputedStyle(node).color)).toBe('rgb(255, 255, 255)')
+  await expect(block.locator('iframe')).toHaveCount(0)
+  await expect(block.getByRole('button', { name: '保存', exact: true })).toBeVisible()
 
+  // Both: one frame per mode, each with the theme on its own <html> — a light island on a
+  // light page, a dark one beside it.
   await block.getByRole('radio', { name: 'Both' }).click()
-  await expect(block.locator('.theme-scope')).toHaveCount(2)
-  await expect(block.locator('.theme-scope.light')).toHaveCount(1)
-  await expect(block.locator('.theme-scope.dark')).toHaveCount(1)
-  await expect(block.locator('.theme-scope.dark').first()).toHaveAttribute('data-theme', 'boring-dark')
-  // The dark island really is dark on a light page.
-  const backgrounds = await block.locator('.theme-scope').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).backgroundColor))
-  expect(backgrounds[0]).toBe('rgb(255, 255, 255)')
-  expect(backgrounds[1]).toBe('oklch(0.235 0 0)')
+  await expect(block.locator('iframe[data-example-frame]')).toHaveCount(2)
+  const light = await expectFrame(page, 'button/variants', 'light', 'island')
+  const dark = await expectFrame(page, 'button/variants', 'dark', 'island')
+  await light.waitForSelector('button')
+  await dark.waitForSelector('button')
+  expect(await frameState(light)).toMatchObject({ attr: 'boring', cls: 'light', bg: 'rgb(255, 255, 255)', color: 'oklch(0.14 0 0)' })
+  expect(await frameState(dark)).toMatchObject({ attr: 'boring-dark', cls: 'dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
+  // The island frames size to their content instead of scrolling.
+  await expect.poll(async () => (await block.locator('iframe[data-example-frame]').first().boundingBox())?.height ?? 0).toBeGreaterThan(160)
+  expect(await light.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden')
 
+  // Phone: the same composition in a 375px frame so media queries see a phone.
   await block.getByRole('button', { name: '手机宽度' }).click()
-  await expect(block.locator('iframe')).toHaveCount(2)
-  await expect(block.locator('iframe').first()).toHaveAttribute('src', /embed=button%2Fvariants&mode=light/)
+  const phoneFrames = block.locator('iframe[data-example-frame]')
+  await expect(phoneFrames).toHaveCount(2)
+  await expect(phoneFrames.first()).toHaveAttribute('src', /embed=button%2Fvariants&mode=light&frame=phone/)
+  expect((await phoneFrames.first().boundingBox())!.width).toBeLessThanOrEqual(375)
+  await block.getByRole('radio', { name: 'Page' }).click()
+  await expect(phoneFrames).toHaveCount(1)
 
   await block.getByRole('button', { name: '显示代码' }).click()
   await expect(block.locator('pre')).toContainText(`import { Button } from '@swanlab/ui'`)
+})
+
+test('a Light frame is light on a dark page, and a Dark frame dark on a light page', async ({ page }) => {
+  await page.goto('/#/components/button')
+  await page.getByRole('button', { name: '切换到深色' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'boring-dark')
+  const block = page.locator('figure').first()
+  await block.getByRole('radio', { name: 'Light' }).click()
+  const light = await expectFrame(page, 'button/variants', 'light', 'island')
+  await light.waitForSelector('button')
+  expect(await frameState(light)).toMatchObject({ attr: 'boring', bg: 'rgb(255, 255, 255)', color: 'oklch(0.14 0 0)' })
+  // The page around the frame stays dark.
+  expect(await page.locator('article').evaluate(node => getComputedStyle(node).color)).toBe('oklch(0.93 0 0)')
+
+  // The second example on the page toggles independently.
+  const second = page.locator('figure').nth(1)
+  await second.getByRole('radio', { name: 'Both' }).click()
+  await expect(second.locator('iframe[data-example-frame]')).toHaveCount(2)
+  await expect(block.locator('iframe[data-example-frame]')).toHaveCount(1)
+
+  await page.getByRole('button', { name: '切换到浅色' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'boring')
+  await block.getByRole('radio', { name: 'Dark' }).click()
+  const dark = await expectFrame(page, 'button/variants', 'dark', 'island')
+  await dark.waitForSelector('button')
+  expect(await frameState(dark)).toMatchObject({ attr: 'boring-dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
 })
 
 test('a component page names its status, the raft-ui trade-off and its import line', async ({ page }) => {

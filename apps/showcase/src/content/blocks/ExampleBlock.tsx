@@ -1,5 +1,4 @@
-import { Component, useEffect, useState } from 'react'
-import type { ComponentType } from 'react'
+import { useEffect, useState } from 'react'
 import { Code, Copy, Smartphone } from 'lucide-react'
 import {
   Button,
@@ -12,62 +11,55 @@ import {
   SegmentedControl,
   SegmentedControlItem,
   SegmentedControlLabel,
-  Skeleton,
 } from '@botiverse/raft-ui'
 import { cn } from '@botiverse/raft-ui/cn'
 
 import { useTheme } from '../../app/theme'
-import { exampleSource, hasExample, loadExample } from '../examples'
-import { ThemeScope } from './ThemeScope'
+import { LazyExample } from '../../app/LazyExample'
+import { exampleSource, hasExample } from '../examples'
 
-type ExampleTheme = 'page' | 'light' | 'dark' | 'both'
+export type ExampleTheme = 'page' | 'light' | 'dark' | 'both'
+type Mode = 'light' | 'dark'
 
 const LABELS: Record<ExampleTheme, string> = { page: 'Page', light: 'Light', dark: 'Dark', both: 'Both' }
 
-/** A composition that throws shows a note instead of breaking the page. */
-class ExampleBoundary extends Component<{ path: string; children: React.ReactNode }, { error: Error | null }> {
-  override state = { error: null as Error | null }
-  static getDerivedStateFromError(error: Error) {
-    return { error }
-  }
-  override render() {
-    if (!this.state.error) return this.props.children
-    return (
-      <p className="font-mono text-mono-meta text-foreground-hint">
-        {this.props.path} could not be rendered on its own: {this.state.error.message}
-      </p>
-    )
-  }
-}
+export type EmbedMessage = { source: 'swanlab-showcase-embed'; embed: string; mode: Mode; height: number }
 
-export function embedUrl(path: string, mode: 'light' | 'dark'): string {
-  return new URL(`index.html?embed=${encodeURIComponent(path)}&mode=${mode}`, document.baseURI).href
+/** `index.html?embed=<id>&mode=<light|dark>&frame=<island|phone>`: the composition alone, its theme on the frame's own <html>. */
+export function embedUrl(path: string, mode: Mode, frame: 'island' | 'phone'): string {
+  return new URL(`index.html?embed=${encodeURIComponent(path)}&mode=${mode}&frame=${frame}`, document.baseURI).href
 }
 
 /**
- * An `example` block: the composition rendered live, then its source. The canvas follows
- * the page's mode; Light, Dark and Both pin it; Phone loads the same composition in a
- * 375px frame so media queries see a phone.
+ * An `example` block: the composition rendered live, then its source. Page follows the
+ * site's mode and renders inline. Light, Dark and Both pin the mode — in a frame, with the
+ * theme on that frame's own <html>: the Boring light values live on `:root` only, so a
+ * nested `data-theme="boring"` div inside a dark page would still inherit the dark values
+ * (and raft-ui reads the root's `.dark` class). A frame sidesteps every cascade; Phone loads
+ * the same composition in a 375px frame so media queries see a phone.
  */
 export function ExampleBlock({ path }: { path: string }) {
-  const [Example, setExample] = useState<ComponentType | null>(null)
   const [source, setSource] = useState<string | null>(null)
   const [theme, setTheme] = useState<ExampleTheme>('page')
   const [phone, setPhone] = useState(false)
   const [showCode, setShowCode] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [heights, setHeights] = useState<Partial<Record<Mode, number>>>({})
   const { mode: pageMode } = useTheme()
 
   useEffect(() => {
-    let cancelled = false
-    if (!hasExample(path)) return
-    void loadExample(path).then(component => {
-      if (!cancelled) setExample(() => component)
-    })
     setSource(exampleSource(path))
-    return () => {
-      cancelled = true
+  }, [path])
+
+  // Island frames report their content height so the canvas has no dead space and no scrollbar.
+  useEffect(() => {
+    const onMessage = (event: MessageEvent<EmbedMessage>) => {
+      const data = event.data
+      if (data?.source !== 'swanlab-showcase-embed' || data.embed !== path) return
+      setHeights(current => (current[data.mode] === data.height ? current : { ...current, [data.mode]: data.height }))
     }
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
   }, [path])
 
   if (!hasExample(path)) {
@@ -78,7 +70,9 @@ export function ExampleBlock({ path }: { path: string }) {
     )
   }
 
-  const modes: ('light' | 'dark')[] = theme === 'both' ? ['light', 'dark'] : [theme === 'page' ? pageMode : theme]
+  const modes: Mode[] = theme === 'both' ? ['light', 'dark'] : [theme === 'page' ? pageMode : theme]
+  const inline = theme === 'page' && !phone
+  const frame: 'island' | 'phone' = phone ? 'phone' : 'island'
 
   const copy = async () => {
     if (!source) return
@@ -121,30 +115,36 @@ export function ExampleBlock({ path }: { path: string }) {
       </div>
 
       <div className={cn('grid', modes.length === 2 && 'md:grid-cols-2')}>
-        {modes.map(mode => (
-          <ThemeScope
-            key={mode}
-            mode={mode}
-            className="relative flex min-h-40 min-w-0 items-center justify-center-safe bg-layer-canvas p-6 not-last:border-b not-last:border-line-hairline md:not-last:border-r md:not-last:border-b-0"
-          >
-            {modes.length === 2 ? (
-              <span className="absolute top-2 left-3 font-mono text-mono-meta text-foreground-hint">{mode}</span>
-            ) : null}
-            {phone ? (
+        {inline ? (
+          <div className="relative flex min-h-40 min-w-0 items-center justify-center-safe bg-layer-canvas p-6">
+            <LazyExample path={path} />
+          </div>
+        ) : (
+          modes.map(mode => (
+            <div
+              key={`${mode}-${frame}`}
+              className={cn(
+                'relative flex min-h-40 min-w-0 items-center justify-center-safe bg-layer-canvas px-6 pt-8 pb-6 not-last:border-b not-last:border-line-hairline md:not-last:border-r md:not-last:border-b-0',
+                phone && 'p-0',
+              )}
+            >
+              {modes.length === 2 ? (
+                <span className="absolute top-2 left-3 font-mono text-mono-meta text-foreground-hint">{mode}</span>
+              ) : null}
               <iframe
-                title={`${path} at phone width`}
-                src={embedUrl(path, mode)}
-                className="h-[560px] w-[375px] max-w-full rounded-container border border-line-seam bg-layer-canvas"
+                title={`${path} · ${mode}`}
+                src={embedUrl(path, mode, frame)}
+                data-example-frame={mode}
+                className={cn(
+                  'block w-full border-0 bg-layer-canvas',
+                  frame === 'phone' ? 'h-[560px] max-w-[375px] rounded-container border border-line-seam' : 'overflow-hidden',
+                )}
+                style={frame === 'island' ? { height: Math.max(160, heights[mode] ?? 240) } : undefined}
+                scrolling={frame === 'island' ? 'no' : 'yes'}
               />
-            ) : Example ? (
-              <ExampleBoundary path={path}>
-                <Example />
-              </ExampleBoundary>
-            ) : (
-              <Skeleton className="h-10 w-40" />
-            )}
-          </ThemeScope>
-        ))}
+            </div>
+          ))
+        )}
       </div>
 
       {showCode && source ? (
