@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="boring" class="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SwanLab Design System</title>
+    <script>
+      // The saved mode before first paint: `data-theme` drives the --sl-* tokens,
+      // the light/dark class drives raft-ui. Boring Light is the default.
+      ;(function () {
+        try {
+          var dark = localStorage.getItem('swanlab-showcase-theme') === 'dark'
+          var root = document.documentElement
+          root.setAttribute('data-theme', dark ? 'boring-dark' : 'boring')
+          root.classList.toggle('dark', dark)
+          root.classList.toggle('light', !dark)
+        } catch (error) {}
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

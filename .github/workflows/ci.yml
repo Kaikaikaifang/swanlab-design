@@ -65,8 +65,14 @@ jobs:
       - name: Typecheck @swanlab/ui
         run: pnpm --filter @swanlab/ui typecheck
 
-      - name: Build core / ui / docs
+      - name: Typecheck @swanlab/showcase
+        run: pnpm --filter @swanlab/showcase typecheck
+
+      - name: Build core / ui / docs / showcase
         run: pnpm -r build
+
+      - name: Showcase numbers come from scripts (metrics.json is current)
+        run: node scripts/showcase-metrics.mjs --check
 
       - name: Component behavior tests
         run: pnpm test

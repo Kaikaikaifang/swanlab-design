@@ -46,9 +46,20 @@ pnpm install
 pnpm tokens:build   # Regenerates foundation.css from tokens.json
 ```
 
-### Component gallery
+### Showcase site
 
-`apps/docs` is the reference consumer of the tokens and components, and of the UnoCSS preset below: its page layer (spacing, surfaces, text colors, fonts) is generated from `presetSwanLab()`, so a broken preset shows up here first.
+`apps/showcase` is the design system site — Principles, Foundations, Components, Charts, Patterns, Cross-platform — with live examples (light / dark / phone), generated token and contrast tables, and numbers that come from scripts (`scripts/showcase-metrics.mjs`). Pages are Markdown under `design/showcase/`; examples are compositions under `apps/showcase/src/examples/`. It is hosted as a Raft artifact (`vite build --base ./`) or on GitHub Pages under `/swanlab-design/`.
+
+```bash
+pnpm -r build                                      # builds apps/showcase too
+pnpm --filter @swanlab/showcase exec vite preview  # http://127.0.0.1:4173/swanlab-design/
+```
+
+**GitHub Pages (optional):** Settings → Pages → Source *GitHub Actions*, then a workflow with two jobs: `build` (`pnpm install --frozen-lockfile`, `pnpm -r build`, `actions/upload-pages-artifact@v3` with `path: apps/showcase/dist`) and `deploy` (`actions/deploy-pages@v4`, environment `github-pages`). The configured base `/swanlab-design/` matches the project-site URL; routes are hash-based, so no 404 fallback is needed.
+
+### Component gallery (internal)
+
+`apps/docs` is the internal reference consumer of the tokens and components, and of the UnoCSS preset below: its page layer (spacing, surfaces, text colors, fonts) is generated from `presetSwanLab()`, so a broken preset shows up here first. It carries the CI fixtures; the showcase is what we show.
 
 ```bash
 pnpm -r build                                   # core / ui / docs production builds
