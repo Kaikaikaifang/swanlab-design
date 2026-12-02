@@ -31,6 +31,33 @@ const SINGLE_SERIES: MetricSeries = {
   points: [{ step: 0, value: 1 }],
 }
 
+// ── Chart correctness fixtures (always Recharts) ─────────────────────────────
+
+const curve = (key: string, stepList: number[], value: (step: number) => number): MetricSeries => ({
+  key,
+  experimentId: 'docs-chart',
+  experimentName: 'docs-chart',
+  points: stepList.map(step => ({ step, value: value(step) })),
+})
+
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => from + index)
+
+// Sync acceptance data: loss has every step 0–5, accuracy skips 3 and 5–99; values are array indexes.
+const SYNC_LOSS: MetricSeries = curve('loss', [0, 1, 2, 3, 4, 5], step => step)
+const SYNC_ACCURACY: MetricSeries = curve('accuracy', [0, 1, 2, 4, 100, 101], step => [0, 1, 2, 4, 100, 101].indexOf(step))
+
+// Two complete curves that LTTB samples onto different steps when sampled independently.
+const CONTINUOUS_SERIES: MetricSeries[] = [
+  curve('sin17', range(0, 1499), step => Math.sin(step / 17)),
+  curve('sin3', range(0, 1499), step => Math.sin(step / 3)),
+]
+
+// A complete curve next to one that really lacks steps 500–999.
+const REAL_GAP_SERIES: MetricSeries[] = [
+  curve('complete', range(0, 1499), step => Math.cos(step / 20)),
+  curve('gapped', [...range(0, 499), ...range(1000, 1499)], step => Math.cos(step / 20)),
+]
+
 export default function App() {
   const [offsetPage, setOffsetPage] = useState(1)
   const [cursorPage, setCursorPage] = useState(1)
@@ -167,6 +194,24 @@ export default function App() {
           </div>
           <div id="recharts-single">
             <LineChart series={[SINGLE_SERIES]} height={100} renderer="recharts" syncId="docs-behavior-charts" />
+          </div>
+        </div>
+        <h3 className="text-sm font-semibold mt-6 mb-2">跨图按 step 同步</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', maxWidth: 720, gap: 'var(--sl-space-4)' }}>
+          <div id="recharts-sync-loss">
+            <LineChart series={[SYNC_LOSS]} height={180} renderer="recharts" syncId="docs-sync-step" />
+          </div>
+          <div id="recharts-sync-accuracy">
+            <LineChart series={[SYNC_ACCURACY]} height={180} renderer="recharts" syncId="docs-sync-step" />
+          </div>
+        </div>
+        <h3 className="text-sm font-semibold mt-6 mb-2">共同采样坐标：完整曲线连续，真实缺口仍断</h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', maxWidth: 720, gap: 'var(--sl-space-4)' }}>
+          <div id="recharts-common-steps">
+            <LineChart series={CONTINUOUS_SERIES} height={180} maxPoints={300} renderer="recharts" />
+          </div>
+          <div id="recharts-real-gap">
+            <LineChart series={REAL_GAP_SERIES} height={180} maxPoints={300} renderer="recharts" />
           </div>
         </div>
         <div id="section-fixture">

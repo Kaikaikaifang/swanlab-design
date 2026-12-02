@@ -22,7 +22,23 @@ Public UI input does not include Recharts types:
 
 ## Recharts adapter
 
-The adapter filters non-finite values before LTTB and aligns all series into one step-indexed dataset. Every missing step is explicit `null`; `connectNulls={false}` keeps gaps rather than inventing data. A single valid point receives a visible dot.
+The adapter filters non-finite values before LTTB and aligns all series into one step-indexed dataset. Row values are the raw measurements at the chosen step, never interpolated. Every step a series has no raw point for is an explicit `null`; `connectNulls={false}` keeps such real gaps rather than inventing data. A single valid point receives a visible dot.
+
+### Common sampling coordinates
+
+`maxPoints` is one budget for the whole chart, not one sample per series that is merged afterwards. Merging independently sampled steps turns every step that only the other series kept into a `null`, so two complete 1,500-step curves at a budget of 300 used to render as 191 and 192 fragments.
+
+- A chart with several series runs LTTB once over the step-merged raw points of all series, each scaled to its own value range so every series shapes the choice equally. The result is one shared step set; each series takes its raw value at those steps and is `null` only where it really has no point.
+- A chart with a single series keeps its own LTTB sample, so its rows are exactly the SVG renderer's vertices.
+- Consequences: complete input stays one continuous curve per series, a real gap still breaks, and no series can exceed the budget.
+
+### Step-based synchronization
+
+Recharts' default sync copies the hovered row *index* into the other charts, which is only right when every chart kept the same steps. With `syncId`, charts resolve the hovered **training step** against their own rows instead:
+
+- The target has that step: both tooltips show the same step and each chart's own value.
+- The target has no row for that step: it shows the nearest sampled step and names both, `step 4 · 无数据点（最近 step 2）`, so a neighbour's value is never passed off as the requested step. The earlier step wins a tie.
+- The step cannot be read (for example an empty chart): the tooltip stays hidden.
 
 Recharts 3.11.3 uses `ResponsiveContainer`, `syncId`, `accessibilityLayer` and disabled animation. Grid, axes, tooltip, legend and series colors consume semantic tokens. The component lazy-loads its renderer and the UI build marks `recharts` external.
 
@@ -30,4 +46,4 @@ The default SVG renderer remains available and is not replaced by this slice. A 
 
 ## Measured acceptance
 
-See `docs/testing.md` for the current production measurements and browser coverage. This slice passes first-paint, synchronized hover, continuous refresh, empty/single/missing data, 390px and Boring/host theme checks, so uPlot is not introduced. uPlot remains a fallback only for a future workload that fails measurement, not an alternative data model.
+See `docs/testing.md` for the current production measurements and browser coverage. This slice passes first-paint, step-synchronized hover, continuous curves with real-gap breaks, continuous refresh, empty/single/missing data, 390px and Boring/host theme checks, so uPlot is not introduced. uPlot remains a fallback only for a future workload that fails measurement, not an alternative data model.

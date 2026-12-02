@@ -17,8 +17,8 @@ CI runs all of these checks on Node.js 22 (minimum 22.22.2), including Playwrigh
 ## Test scope
 
 - **Controlled components**: PaginationBar offset/cursor behavior, boundaries, loading/disabled state, aria-current and aria-busy.
-- **Charts**: stable `MetricSeries` input, token/series identity, empty/single-point geometry, 1,500-point downsampling and accessible SVG naming. Recharts is a future replaceable renderer, not part of the product API.
-- **Browser acceptance**: controlled pagination, Tabs selection/focus, Boring/host light/dark/missing-theme states, 390px overflow and 44px pagination targets.
+- **Charts**: stable `MetricSeries` input, token/series identity, empty/single-point geometry, 1,500-point downsampling and accessible SVG naming. For the Recharts adapter: common sampling coordinates (complete curves stay unbroken, real gaps stay `null`, budget held, single-series parity with the SVG sample), step-based tooltip resolution and the explicit nearest-step note. Recharts is a replaceable renderer, not part of the product API.
+- **Browser acceptance**: controlled pagination, Tabs selection/focus, Boring/host light/dark/missing-theme states, 390px overflow and 44px pagination targets. Chart data correctness: both tooltips of a synced pair assert step **and** value (loss step 4 → accuracy step 4 = 3, not row 4 = step 100), a missing step renders the explicit nearest-step note, and SVG path subpath counts prove continuous input stays one curve while a real gap breaks.
 - **Icons**: Lucide semantics, decorative SVG naming, currentColor and native button labels.
 - **Tokens**: chart-series contrast, text/interaction/status contrast, RN color parsing and raft compatibility effective values.
 
@@ -38,9 +38,9 @@ The opt-in `renderer="recharts"` path is covered in production, while the existi
 Measured on the production fixture:
 
 - First visible Recharts render: **120–141ms** on the local Chromium run.
-- Two charts with the same `syncId` display synchronized tooltips on hover.
+- Two charts with the same `syncId` synchronize tooltips by training step on hover; a step one chart has no row for is shown as the explicitly named nearest step.
 - Ten 200ms live refreshes complete with **no >500ms long task**; stopping leaves no advancing timer.
-- Empty, single-point, non-finite and missing-step inputs render without NaN; missing steps are explicit nulls and are not connected.
+- Empty, single-point, non-finite and missing-step inputs render without NaN. All series of a chart are sampled on common steps: two complete 1,500-step curves at a 300-point budget are one path each (previously 191 and 192 fragments), a curve that really lacks steps 500–999 breaks exactly once, and missing steps stay explicit nulls that are not connected.
 - `accessibilityLayer` exposes the labelled chart application; Boring light/dark and 390px layouts retain token colors and fit the viewport.
 
 Bundle impact: the lazy Recharts chunk is **444.31 KB (127.66 KB gzip)**; the docs entry changes by about **1.19 KB gzip**. The existing SVG path does not import that chunk. uPlot remains a fallback only if a future measured workload fails, not a second data model.
