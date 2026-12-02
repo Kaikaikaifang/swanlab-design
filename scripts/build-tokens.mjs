@@ -414,6 +414,14 @@ function appendRaftCompatibility(lines) {
   lines.push('  --sticker-medium: color-mix(in srgb, var(--sl-text-inverse) 10%, transparent);');
   lines.push('}', '');
 
+  lines.push('/* raft-ui marks a checked SegmentedControl item with data-checked, not data-active;');
+  lines.push(' * Its selected sticker is the same neutral selection, so it needs the same inverse ink.');
+  lines.push(' * Found by the showcase site\'s example toolbar (the "Page" label was ink on ink). */');
+  lines.push('[data-slot="segmented-control-item"][data-checked] {');
+  lines.push('  --sticker-ink: var(--sl-text-inverse);');
+  lines.push('  --sticker-medium: color-mix(in srgb, var(--sl-text-inverse) 10%, transparent);');
+  lines.push('}', '');
+
   lines.push('/* Table selection is UI state, not an information banner. Keep info-soft');
   lines.push(' * blue elsewhere, but make selected rows neutral in this local scope. */');
   lines.push('table tr[aria-selected="true"],');

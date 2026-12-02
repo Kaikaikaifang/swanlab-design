@@ -66,6 +66,7 @@ function declarations(marker) {
 
 const aliases = declarations(':root, .light, .dark {')
 const active = declarations('[data-active] {')
+const segmented = declarations('[data-slot="segmented-control-item"][data-checked] {')
 const tableSelected = declarations('table tr[aria-selected="true"],')
 
 function assertAlias(alias, token) {
@@ -165,6 +166,8 @@ const yellowExceptions = {
 // Static rules outside the root alias block.
 assert.equal(active['--sticker-ink'], 'var(--sl-text-inverse)')
 assert.ok(active['--sticker-medium'].includes('var(--sl-text-inverse)'))
+assert.equal(segmented['--sticker-ink'], 'var(--sl-text-inverse)')
+assert.ok(segmented['--sticker-medium'].includes('var(--sl-text-inverse)'))
 assert.equal(tableSelected['--info-soft'], 'var(--sl-surface-inset)')
 assert.ok(aliases['--focus-ring'].includes('var(--sl-surface-default)'))
 assert.ok(aliases['--focus-ring'].includes('var(--sl-accent-strong)'))

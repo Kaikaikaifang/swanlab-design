@@ -1,0 +1,500 @@
+{
+  "tokens": {
+    "leaves": 215
+  },
+  "rn": {
+    "colorLeaves": 521
+  },
+  "raftCompat": {
+    "aliases": 95,
+    "hostStates": 5,
+    "contrastChecks": 25
+  },
+  "contrast": {
+    "semantic": {
+      "states": [
+        "default-light",
+        "default-dark",
+        "boring-light",
+        "boring-dark"
+      ],
+      "pairs": 68,
+      "textMinimum": 4.5,
+      "textPairs": 64,
+      "textMinRatio": 4.51,
+      "focusMinimum": 3,
+      "focusPairs": 4,
+      "focusMinRatio": 3.41,
+      "rows": [
+        {
+          "state": "default-light",
+          "name": "text/default",
+          "minimum": 4.5,
+          "ratio": 17.49
+        },
+        {
+          "state": "default-light",
+          "name": "text/muted",
+          "minimum": 4.5,
+          "ratio": 4.8
+        },
+        {
+          "state": "default-light",
+          "name": "interactive/primary",
+          "minimum": 4.5,
+          "ratio": 12.28
+        },
+        {
+          "state": "default-light",
+          "name": "interactive/secondary",
+          "minimum": 4.5,
+          "ratio": 9.42
+        },
+        {
+          "state": "default-light",
+          "name": "interactive/ghost",
+          "minimum": 4.5,
+          "ratio": 10.27
+        },
+        {
+          "state": "default-light",
+          "name": "focus/accent",
+          "minimum": 3,
+          "ratio": 3.41
+        },
+        {
+          "state": "default-light",
+          "name": "chart/tooltip",
+          "minimum": 4.5,
+          "ratio": 14.52
+        },
+        {
+          "state": "default-light",
+          "name": "status/running",
+          "minimum": 4.5,
+          "ratio": 5.49
+        },
+        {
+          "state": "default-light",
+          "name": "status/finished",
+          "minimum": 4.5,
+          "ratio": 4.84
+        },
+        {
+          "state": "default-light",
+          "name": "status/crashed",
+          "minimum": 4.5,
+          "ratio": 5.3
+        },
+        {
+          "state": "default-light",
+          "name": "status/stopped",
+          "minimum": 4.5,
+          "ratio": 4.51
+        },
+        {
+          "state": "default-light",
+          "name": "status/archived",
+          "minimum": 4.5,
+          "ratio": 6.99
+        },
+        {
+          "state": "default-light",
+          "name": "status/pending",
+          "minimum": 4.5,
+          "ratio": 6.99
+        },
+        {
+          "state": "default-light",
+          "name": "status/deleted",
+          "minimum": 4.5,
+          "ratio": 4.59
+        },
+        {
+          "state": "default-light",
+          "name": "status/failed",
+          "minimum": 4.5,
+          "ratio": 5.3
+        },
+        {
+          "state": "default-light",
+          "name": "semantic/warning",
+          "minimum": 4.5,
+          "ratio": 4.51
+        },
+        {
+          "state": "default-light",
+          "name": "semantic/info",
+          "minimum": 4.5,
+          "ratio": 5.49
+        },
+        {
+          "state": "default-dark",
+          "name": "text/default",
+          "minimum": 4.5,
+          "ratio": 16.74
+        },
+        {
+          "state": "default-dark",
+          "name": "text/muted",
+          "minimum": 4.5,
+          "ratio": 6.93
+        },
+        {
+          "state": "default-dark",
+          "name": "interactive/primary",
+          "minimum": 4.5,
+          "ratio": 12.28
+        },
+        {
+          "state": "default-dark",
+          "name": "interactive/secondary",
+          "minimum": 4.5,
+          "ratio": 12.08
+        },
+        {
+          "state": "default-dark",
+          "name": "interactive/ghost",
+          "minimum": 4.5,
+          "ratio": 13.93
+        },
+        {
+          "state": "default-dark",
+          "name": "focus/accent",
+          "minimum": 3,
+          "ratio": 5.13
+        },
+        {
+          "state": "default-dark",
+          "name": "chart/tooltip",
+          "minimum": 4.5,
+          "ratio": 16.74
+        },
+        {
+          "state": "default-dark",
+          "name": "status/running",
+          "minimum": 4.5,
+          "ratio": 5.74
+        },
+        {
+          "state": "default-dark",
+          "name": "status/finished",
+          "minimum": 4.5,
+          "ratio": 6.38
+        },
+        {
+          "state": "default-dark",
+          "name": "status/crashed",
+          "minimum": 4.5,
+          "ratio": 5.28
+        },
+        {
+          "state": "default-dark",
+          "name": "status/stopped",
+          "minimum": 4.5,
+          "ratio": 6.29
+        },
+        {
+          "state": "default-dark",
+          "name": "status/archived",
+          "minimum": 4.5,
+          "ratio": 6.01
+        },
+        {
+          "state": "default-dark",
+          "name": "status/pending",
+          "minimum": 4.5,
+          "ratio": 6.01
+        },
+        {
+          "state": "default-dark",
+          "name": "status/deleted",
+          "minimum": 4.5,
+          "ratio": 6.93
+        },
+        {
+          "state": "default-dark",
+          "name": "status/failed",
+          "minimum": 4.5,
+          "ratio": 5.28
+        },
+        {
+          "state": "default-dark",
+          "name": "semantic/warning",
+          "minimum": 4.5,
+          "ratio": 6.29
+        },
+        {
+          "state": "default-dark",
+          "name": "semantic/info",
+          "minimum": 4.5,
+          "ratio": 5.74
+        },
+        {
+          "state": "boring-light",
+          "name": "text/default",
+          "minimum": 4.5,
+          "ratio": 19.91
+        },
+        {
+          "state": "boring-light",
+          "name": "text/muted",
+          "minimum": 4.5,
+          "ratio": 4.85
+        },
+        {
+          "state": "boring-light",
+          "name": "interactive/primary",
+          "minimum": 4.5,
+          "ratio": 15.95
+        },
+        {
+          "state": "boring-light",
+          "name": "interactive/secondary",
+          "minimum": 4.5,
+          "ratio": 9.71
+        },
+        {
+          "state": "boring-light",
+          "name": "interactive/ghost",
+          "minimum": 4.5,
+          "ratio": 10.43
+        },
+        {
+          "state": "boring-light",
+          "name": "focus/accent",
+          "minimum": 3,
+          "ratio": 19.91
+        },
+        {
+          "state": "boring-light",
+          "name": "chart/tooltip",
+          "minimum": 4.5,
+          "ratio": 17.68
+        },
+        {
+          "state": "boring-light",
+          "name": "status/running",
+          "minimum": 4.5,
+          "ratio": 5.49
+        },
+        {
+          "state": "boring-light",
+          "name": "status/finished",
+          "minimum": 4.5,
+          "ratio": 4.84
+        },
+        {
+          "state": "boring-light",
+          "name": "status/crashed",
+          "minimum": 4.5,
+          "ratio": 5.3
+        },
+        {
+          "state": "boring-light",
+          "name": "status/stopped",
+          "minimum": 4.5,
+          "ratio": 4.51
+        },
+        {
+          "state": "boring-light",
+          "name": "status/archived",
+          "minimum": 4.5,
+          "ratio": 6.92
+        },
+        {
+          "state": "boring-light",
+          "name": "status/pending",
+          "minimum": 4.5,
+          "ratio": 6.92
+        },
+        {
+          "state": "boring-light",
+          "name": "status/deleted",
+          "minimum": 4.5,
+          "ratio": 4.72
+        },
+        {
+          "state": "boring-light",
+          "name": "status/failed",
+          "minimum": 4.5,
+          "ratio": 5.3
+        },
+        {
+          "state": "boring-light",
+          "name": "semantic/warning",
+          "minimum": 4.5,
+          "ratio": 4.51
+        },
+        {
+          "state": "boring-light",
+          "name": "semantic/info",
+          "minimum": 4.5,
+          "ratio": 5.49
+        },
+        {
+          "state": "boring-dark",
+          "name": "text/default",
+          "minimum": 4.5,
+          "ratio": 13.57
+        },
+        {
+          "state": "boring-dark",
+          "name": "text/muted",
+          "minimum": 4.5,
+          "ratio": 6.24
+        },
+        {
+          "state": "boring-dark",
+          "name": "interactive/primary",
+          "minimum": 4.5,
+          "ratio": 13.01
+        },
+        {
+          "state": "boring-dark",
+          "name": "interactive/secondary",
+          "minimum": 4.5,
+          "ratio": 10.48
+        },
+        {
+          "state": "boring-dark",
+          "name": "interactive/ghost",
+          "minimum": 4.5,
+          "ratio": 11.25
+        },
+        {
+          "state": "boring-dark",
+          "name": "focus/accent",
+          "minimum": 3,
+          "ratio": 13.57
+        },
+        {
+          "state": "boring-dark",
+          "name": "chart/tooltip",
+          "minimum": 4.5,
+          "ratio": 19.06
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/running",
+          "minimum": 4.5,
+          "ratio": 5.74
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/finished",
+          "minimum": 4.5,
+          "ratio": 6.38
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/crashed",
+          "minimum": 4.5,
+          "ratio": 5.28
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/stopped",
+          "minimum": 4.5,
+          "ratio": 6.29
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/archived",
+          "minimum": 4.5,
+          "ratio": 5.82
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/pending",
+          "minimum": 4.5,
+          "ratio": 5.82
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/deleted",
+          "minimum": 4.5,
+          "ratio": 6.91
+        },
+        {
+          "state": "boring-dark",
+          "name": "status/failed",
+          "minimum": 4.5,
+          "ratio": 5.28
+        },
+        {
+          "state": "boring-dark",
+          "name": "semantic/warning",
+          "minimum": 4.5,
+          "ratio": 6.29
+        },
+        {
+          "state": "boring-dark",
+          "name": "semantic/info",
+          "minimum": 4.5,
+          "ratio": 5.74
+        }
+      ]
+    },
+    "chart": {
+      "series": 8,
+      "entries": [
+        {
+          "name": "1",
+          "light": 5.17,
+          "dark": 6.88
+        },
+        {
+          "name": "2",
+          "light": 3.3,
+          "dark": 5.31
+        },
+        {
+          "name": "3",
+          "light": 3.19,
+          "dark": 5.49
+        },
+        {
+          "name": "4",
+          "light": 4.83,
+          "dark": 3.62
+        },
+        {
+          "name": "5",
+          "light": 5.38,
+          "dark": 3.25
+        },
+        {
+          "name": "6",
+          "light": 3.68,
+          "dark": 4.75
+        },
+        {
+          "name": "7",
+          "light": 3.53,
+          "dark": 4.96
+        },
+        {
+          "name": "8",
+          "light": 3.09,
+          "dark": 5.66
+        }
+      ],
+      "minimum": 3,
+      "lightMinRatio": 3.09,
+      "darkMinRatio": 3.25
+    }
+  },
+  "components": {
+    "count": 3,
+    "names": [
+      "Button",
+      "LineChart",
+      "PaginationBar"
+    ]
+  },
+  "tests": {
+    "unit": 29,
+    "browser": 29
+  }
+}

@@ -326,6 +326,14 @@
   --sticker-medium: color-mix(in srgb, var(--sl-text-inverse) 10%, transparent);
 }
 
+/* raft-ui marks a checked SegmentedControl item with data-checked, not data-active;
+ * Its selected sticker is the same neutral selection, so it needs the same inverse ink.
+ * Found by the showcase site's example toolbar (the "Page" label was ink on ink). */
+[data-slot="segmented-control-item"][data-checked] {
+  --sticker-ink: var(--sl-text-inverse);
+  --sticker-medium: color-mix(in srgb, var(--sl-text-inverse) 10%, transparent);
+}
+
 /* Table selection is UI state, not an information banner. Keep info-soft
  * blue elsewhere, but make selected rows neutral in this local scope. */
 table tr[aria-selected="true"],

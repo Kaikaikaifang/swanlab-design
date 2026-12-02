@@ -1,0 +1,207 @@
+/*
+ * Showcase site chrome. Everything reads the design system's tokens:
+ * yellow frame (site chrome, not a product status colour), stone sidebar, paper.
+ */
+:root {
+  --sans-font: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --mono-font: 'Space Mono', ui-monospace, SFMono-Regular, monospace;
+  --heading-font: var(--sans-font);
+  /* Prose links are ink that underlines on hover (raft clickable-text rule). */
+  --foreground-link: var(--sl-text-default);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+/* An island frame sizes to its content and never shows a scrollbar of its own. */
+html[data-standalone] {
+  min-height: 0;
+  overflow: hidden;
+}
+html[data-standalone] body,
+html[data-standalone] #root {
+  min-height: 0;
+}
+
+body {
+  margin: 0;
+  font-family: var(--sans-font);
+  background: var(--sl-surface-raised);
+  color: var(--sl-text-default);
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * The frame is yellow in Boring Light and a dark surface in Boring Dark, like raft-design.
+ * It is the design system's own site chrome, never a product status colour: the yellow is
+ * the one the system keeps in every mode (yellow-400, the same value as --you), because the
+ * brand ramp itself turns neutral under Boring Gray.
+ */
+.showcase-frame {
+  --layer-frame: var(--sl-attention-you);
+  --foreground-on-frame: var(--sl-text-default);
+  --foreground-on-frame-muted: var(--sl-text-muted);
+  --line-seam: color-mix(in oklch, var(--sl-text-default) 12%, transparent);
+}
+.dark .showcase-frame {
+  --layer-frame: var(--sl-surface-raised);
+  --line-seam: var(--sl-border-default);
+}
+
+/* ── Prose (Markdown) ─────────────────────────────────────────────────── */
+.prose-swanlab {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--sl-text-default);
+}
+.prose-swanlab > :first-child {
+  margin-top: 0;
+}
+.prose-swanlab h2,
+.prose-swanlab h3,
+.prose-swanlab h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 24px;
+}
+.prose-swanlab h2 {
+  font-size: 22px;
+  margin: 48px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sl-border-subtle);
+}
+.prose-swanlab h3 {
+  font-size: 17px;
+  margin: 32px 0 12px;
+}
+.prose-swanlab h4 {
+  font-size: 15px;
+  margin: 24px 0 8px;
+}
+.prose-swanlab p,
+.prose-swanlab ul,
+.prose-swanlab ol {
+  margin: 0 0 16px;
+}
+.prose-swanlab ul,
+.prose-swanlab ol {
+  padding-left: 22px;
+}
+.prose-swanlab ul {
+  list-style: disc;
+}
+.prose-swanlab ol {
+  list-style: decimal;
+}
+.prose-swanlab li::marker {
+  color: var(--sl-text-muted);
+}
+/* A link to a page this checkpoint has not written yet: named, not dead. */
+.prose-pending {
+  color: var(--sl-text-muted);
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: help;
+}
+input[type='range'] {
+  accent-color: var(--sl-text-default);
+}
+.prose-swanlab li {
+  margin: 4px 0;
+}
+.prose-swanlab li > p {
+  margin: 0;
+}
+.prose-swanlab a {
+  color: var(--foreground-link);
+  font-weight: 600;
+  text-decoration: none;
+}
+.prose-swanlab a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-swanlab strong {
+  font-weight: 600;
+}
+.prose-swanlab code {
+  font-family: var(--mono-font);
+  font-size: 0.9em;
+  background: var(--sl-surface-inset);
+  border: 1px solid var(--sl-border-subtle);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+.prose-swanlab hr {
+  border: 0;
+  border-top: 1px solid var(--sl-border-subtle);
+  margin: 32px 0;
+}
+.prose-swanlab blockquote {
+  margin: 0 0 16px;
+  padding: 4px 0 4px 16px;
+  border-left: 2px solid var(--sl-border-strong);
+  color: var(--sl-text-muted);
+}
+.prose-swanlab table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  border: 1px solid var(--sl-border-subtle);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.prose-swanlab th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--sl-text-muted);
+  background: var(--sl-surface-raised);
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sl-border-subtle);
+}
+.prose-swanlab td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--sl-border-subtle);
+  vertical-align: top;
+}
+.prose-swanlab tr:last-child td {
+  border-bottom: 0;
+}
+.prose-swanlab pre {
+  margin: 0 0 16px;
+  font-family: var(--mono-font);
+  font-size: 13px;
+  line-height: 1.55;
+  background: var(--sl-surface-inset);
+  border: 1px solid var(--sl-border-subtle);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.prose-swanlab pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+.prose-swanlab pre.prose-pre-wrap {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Code and token tables inside blocks */
+.swatch {
+  display: inline-block;
+  width: 44px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid var(--sl-border-subtle);
+  vertical-align: middle;
+}

@@ -80,7 +80,7 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
-const pairs = [
+export const pairs = [
   { name: 'text/default', foreground: '--sl-text-default', background: '--sl-surface-default', minimum: 4.5 },
   { name: 'text/muted', foreground: '--sl-text-muted', background: '--sl-surface-default', minimum: 4.5 },
   { name: 'interactive/primary', foreground: '--sl-interactive-primary-text', background: '--sl-interactive-primary-bg', minimum: 4.5 },
@@ -107,28 +107,44 @@ for (const semantic of ['warning', 'info']) {
   })
 }
 
-const failures = []
-let checks = 0
-for (const { name, modes } of STATES) {
-  for (const pair of pairs) {
-    const foreground = tokenValue(pair.foreground, modes)
-    const background = tokenValue(pair.background, modes)
-    const ratio = contrast(foreground, background)
-    checks++
-    if (pair.name === 'status/deleted' && (name === 'default-dark' || name === 'boring-dark')) {
-      console.log(`${name} status/deleted: ${ratio.toFixed(2)}:1`)
-    }
-    if (pair.name === 'chart/tooltip' && (name === 'default-dark' || name === 'boring-dark')) {
-      console.log(`${name} chart/tooltip: ${ratio.toFixed(2)}:1`)
-    }
-    if (ratio + 1e-6 < pair.minimum) {
-      failures.push(`${name} ${pair.name}: ${ratio.toFixed(2)}:1 < ${pair.minimum}:1 (${foreground} on ${background})`)
+/**
+ * Every semantic pair in every host state, with its ratio. Exported for the showcase's
+ * metrics (scripts/showcase-metrics.mjs) so the site never hand-copies a number;
+ * run directly, this file stays the CI check with the same output and exit code.
+ */
+export function semanticContrastReport() {
+  const results = []
+  for (const { name, modes } of STATES) {
+    for (const pair of pairs) {
+      const foreground = tokenValue(pair.foreground, modes)
+      const background = tokenValue(pair.background, modes)
+      results.push({ state: name, name: pair.name, minimum: pair.minimum, ratio: contrast(foreground, background), foreground, background })
     }
   }
+  return results
 }
 
-if (failures.length) {
-  console.error(failures.join('\n'))
-  process.exit(1)
+export { contrast, tokenValue, STATES as CONTRAST_STATES, pairs as SEMANTIC_PAIRS }
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const failures = []
+  let checks = 0
+  for (const { state, name, minimum, ratio, foreground, background } of semanticContrastReport()) {
+    checks++
+    if (name === 'status/deleted' && (state === 'default-dark' || state === 'boring-dark')) {
+      console.log(`${state} status/deleted: ${ratio.toFixed(2)}:1`)
+    }
+    if (name === 'chart/tooltip' && (state === 'default-dark' || state === 'boring-dark')) {
+      console.log(`${state} chart/tooltip: ${ratio.toFixed(2)}:1`)
+    }
+    if (ratio + 1e-6 < minimum) {
+      failures.push(`${state} ${name}: ${ratio.toFixed(2)}:1 < ${minimum}:1 (${foreground} on ${background})`)
+    }
+  }
+
+  if (failures.length) {
+    console.error(failures.join('\n'))
+    process.exit(1)
+  }
+  console.log(`Semantic contrast OK — ${checks} text/interaction/status pairs across ${STATES.length} modes.`)
 }
-console.log(`Semantic contrast OK — ${checks} text/interaction/status pairs across ${STATES.length} modes.`)

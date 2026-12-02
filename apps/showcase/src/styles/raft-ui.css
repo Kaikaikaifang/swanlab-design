@@ -1,0 +1,9 @@
+/*
+ * raft-ui's own entry (Tailwind v4 + its foundation), loaded first so the design
+ * system's compatibility aliases (foundation.css) win over raft-ui's token values.
+ * The @source hint lets Tailwind generate the utilities raft-ui's variants emit.
+ */
+@import 'tailwindcss';
+@import '@botiverse/raft-ui/styles.css';
+
+@source '../../node_modules/@botiverse/raft-ui/dist/**/*.{js,mjs}';
