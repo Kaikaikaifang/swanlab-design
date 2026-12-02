@@ -9,10 +9,12 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
+import type { MouseHandlerDataParam, SyncMethod, TickItem, TooltipPayload } from 'recharts'
 
 import { formatMetricValue, lttb, seriesColorIndex } from '@swanlab/core'
 import type { MetricPoint, MetricSeries } from '@swanlab/core'
 
+import { publishSyncedStep, useSyncedStep } from './chartSync'
 import type { LineChartProps } from './LineChart'
 import styles from './LineChart.module.css'
 
@@ -20,13 +22,21 @@ import styles from './LineChart.module.css'
 
 type RendererPoint = MetricPoint & { value: number | null }
 
-interface RendererSeries {
+export interface RendererSeries {
   key: string
   experimentId: string
   experimentName: string
   color: string
   dataKey: string
+  /** This series alone, sampled exactly like the SVG renderer; also the row set of a single-series chart. */
   points: RendererPoint[]
+  /** Finite raw points: the only source of row values, so no value is ever interpolated. */
+  rawPoints: MetricPoint[]
+}
+
+export interface AlignedRow {
+  step: number
+  [dataKey: string]: number | null
 }
 
 const SERIES_COLORS: Record<number, string> = {
@@ -52,27 +62,109 @@ export function toRendererSeries(series: MetricSeries[], maxPoints: number): Ren
       color: SERIES_COLORS[seriesColorIndex(index)],
       dataKey: `series_${index}`,
       points: lttb(finitePoints, maxPoints),
+      rawPoints: finitePoints,
     }
   })
 }
 
-export function toAlignedRows(series: RendererSeries[]) {
-  const rows = new Map<number, { step: number; values: Record<string, number | null> }>()
+/**
+ * One shared step set for every series of a chart.
+ *
+ * Sampling each series on its own and merging the results turns every step that only the
+ * other series kept into a `null`, so two complete curves rendered as ~190 fragments each.
+ * Here LTTB runs once over the step-merged raw points, each series scaled to its own value
+ * range so all of them shape the choice equally. A series without a raw point at a chosen
+ * step has a real gap, which stays `null`; a complete series is never broken, and no series
+ * can exceed the budget. A single series keeps its own LTTB sample, so its rows equal the
+ * SVG renderer's vertices.
+ */
+export function toCommonSteps(series: RendererSeries[], maxPoints: number): number[] {
+  if (series.length === 0) return []
+  // Steps are unique even if a sample repeats one (core LTTB emits the last point twice).
+  if (series.length === 1) return [...new Set(series[0].points.map(point => point.step))]
+
+  const merged: MetricPoint[] = []
   for (const item of series) {
-    for (const point of item.points) {
-      const row = rows.get(point.step) ?? { step: point.step, values: {} }
-      row.values[item.dataKey] = point.value
-      rows.set(point.step, row)
+    if (item.rawPoints.length === 0) continue
+    let min = Number.POSITIVE_INFINITY
+    let max = Number.NEGATIVE_INFINITY
+    for (const point of item.rawPoints) {
+      if (point.value < min) min = point.value
+      if (point.value > max) max = point.value
+    }
+    const range = max - min || 1
+    for (const point of item.rawPoints) {
+      merged.push({ step: point.step, value: (point.value - min) / range })
     }
   }
-  const dataKeys = series.map(item => item.dataKey)
-  for (const { values } of rows.values()) {
-    for (const dataKey of dataKeys) values[dataKey] ??= null
+  merged.sort((a, b) => a.step - b.step)
+
+  const steps: number[] = []
+  for (const point of lttb(merged, maxPoints)) {
+    if (steps[steps.length - 1] !== point.step) steps.push(point.step)
   }
-  return [...rows.values()]
-    .sort((a, b) => a.step - b.step)
-    .map(({ step, values }) => ({ step, ...values }))
+  return steps
 }
+
+/** Align every series onto the common steps; a `null` means that series has no raw point there. */
+export function toAlignedRows(series: RendererSeries[], maxPoints: number): AlignedRow[] {
+  const steps = toCommonSteps(series, maxPoints)
+  const byStep = series.map(item => {
+    const lookup = new Map<number, number>()
+    for (const point of item.rawPoints) lookup.set(point.step, point.value)
+    return lookup
+  })
+  return steps.map(step => {
+    const row: AlignedRow = { step }
+    series.forEach((item, index) => {
+      row[item.dataKey] = byStep[index].get(step) ?? null
+    })
+    return row
+  })
+}
+
+// ── Step-based tooltip sync ────────────────────────────────────────────────
+
+/**
+ * Recharts' default sync copies the hovered row *index* into the other charts, which is
+ * only right when every chart kept the same steps. Resolve the hovered training step
+ * against this chart's own rows instead: the exact step when it has one, otherwise the
+ * nearest sampled step (the earlier one on a tie). `-1` hides the tooltip when the step
+ * cannot be read.
+ */
+export function syncTooltipToStep(ticks: ReadonlyArray<TickItem>, data: MouseHandlerDataParam): number {
+  const step = data.activeLabel == null || data.activeLabel === '' ? Number.NaN : Number(data.activeLabel)
+  if (!Number.isFinite(step)) return -1
+  let nearest = -1
+  let nearestDistance = Number.POSITIVE_INFINITY
+  for (let index = 0; index < ticks.length; index++) {
+    const distance = Math.abs(Number(ticks[index].value) - step)
+    if (distance === 0) return index
+    if (distance < nearestDistance) {
+      nearestDistance = distance
+      nearest = index
+    }
+  }
+  return nearest
+}
+
+/**
+ * Label of a tooltip row. When another chart of the sync group hovers a step this chart has
+ * no row for, name that step and the nearest one shown below it instead of passing the
+ * neighbour's values off silently as the requested step.
+ */
+export function describeSyncedStep(
+  label: React.ReactNode,
+  payload: TooltipPayload,
+  requestedStep: number | null,
+): React.ReactNode {
+  if (requestedStep === null || payload.length === 0) return label
+  const rowStep = Number((payload[0]?.payload as { step?: unknown } | undefined)?.step)
+  if (!Number.isFinite(rowStep) || rowStep === requestedStep) return label
+  return `step ${requestedStep} · 无数据点（最近 step ${rowStep}）`
+}
+
+// ── Recharts renderer ─────────────────────────────────────────────────────
 
 const AXIS_TICK = {
   fill: 'var(--sl-chart-axis-label)',
@@ -94,8 +186,6 @@ function formatTooltipValue(value: unknown): string {
   return Number.isFinite(numeric) ? formatMetricValue(numeric, 3) : String(value)
 }
 
-// ── Recharts renderer ─────────────────────────────────────────────────────
-
 export type RechartsLineChartProps = Omit<LineChartProps, 'renderer'>
 
 export default function RechartsLineChart({
@@ -108,7 +198,17 @@ export default function RechartsLineChart({
   className = '',
 }: RechartsLineChartProps) {
   const model = React.useMemo(() => toRendererSeries(series, maxPoints), [series, maxPoints])
-  const rows = React.useMemo(() => toAlignedRows(model), [model])
+  const rows = React.useMemo(() => toAlignedRows(model, maxPoints), [model, maxPoints])
+  const requestedStep = useSyncedStep(syncId)
+  const syncMethod = React.useMemo<SyncMethod>(() => {
+    if (!syncId) return 'index'
+    return (ticks, data) => {
+      // Recharts resolves the synced row before it renders the tooltip, so record the
+      // requested step here as well: keyboard navigation emits sync without a mouse move.
+      publishSyncedStep(syncId, data.activeLabel)
+      return syncTooltipToStep(ticks, data)
+    }
+  }, [syncId])
   const cls = [styles.root, className].filter(Boolean).join(' ')
 
   return (
@@ -117,6 +217,9 @@ export default function RechartsLineChart({
         <RechartsRoot
           data={rows}
           syncId={syncId}
+          syncMethod={syncMethod}
+          onMouseMove={(state: MouseHandlerDataParam) => publishSyncedStep(syncId, state.activeLabel)}
+          onMouseLeave={() => publishSyncedStep(syncId, null)}
           accessibilityLayer
           aria-label="折线图"
           margin={{ top: 8, right: 12, bottom: 8, left: 8 }}
@@ -143,6 +246,7 @@ export default function RechartsLineChart({
             itemStyle={{ color: 'var(--sl-chart-tooltip-text)' }}
             cursor={{ stroke: 'var(--sl-chart-axis-label)' }}
             formatter={formatTooltipValue}
+            labelFormatter={(label, payload) => describeSyncedStep(label, payload, requestedStep)}
             allowEscapeViewBox={{ x: false, y: false }}
             position={{ x: 8, y: 8 }}
           />

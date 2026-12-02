@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/')
@@ -145,6 +145,64 @@ test('Recharts handles empty, single-point and missing-step data without NaN', a
     nodes.map(node => node.getAttribute('d')).filter(Boolean),
   )
   expect(paths.every(path => !path.includes('NaN'))).toBe(true)
+})
+
+// ── Chart data correctness (Recharts adapter) ───────────────────────────────
+
+/** Page x of one training step, read from the plot area the horizontal grid lines span. */
+async function stepX(chart: Locator, step: number, min: number, max: number): Promise<number> {
+  const [x1, x2] = await chart.locator('.recharts-cartesian-grid-horizontal line').first()
+    .evaluate(line => [Number(line.getAttribute('x1')), Number(line.getAttribute('x2'))])
+  const box = await chart.boundingBox()
+  if (!box) throw new Error('Chart has no layout box')
+  const x = box.x + x1 + ((step - min) / (max - min)) * (x2 - x1)
+  return Math.min(Math.max(x, box.x + x1 + 0.5), box.x + x2 - 0.5)
+}
+
+const subpaths = (curve: Locator) => curve.getAttribute('d').then(d => d?.match(/M/g)?.length ?? 0)
+
+test('Recharts synchronizes tooltips by training step and names the nearest step when one is missing', async ({ page }) => {
+  const loss = page.locator('#recharts-sync-loss .recharts-wrapper')
+  const accuracy = page.locator('#recharts-sync-accuracy .recharts-wrapper')
+  await expect(loss.locator('.recharts-line-curve')).toBeVisible()
+  await expect(accuracy.locator('.recharts-line-curve')).toBeVisible()
+  // The fixtures sit below the fold; read coordinates only after the page has scrolled to them.
+  await loss.scrollIntoViewIfNeeded()
+  const box = (await loss.boundingBox())!
+  const hoverLoss = async (step: number) => {
+    await page.mouse.move(await stepX(loss, step, 0, 5), box.y + 60)
+  }
+
+  // loss rows are [0,1,2,3,4,5]; accuracy rows are [0,1,2,4,100,101] with values = array index.
+  // Index sync showed accuracy row 4 (step 100) under loss step 4; the real step 4 value is 3.
+  await hoverLoss(4)
+  await expect(loss.locator('.recharts-tooltip-label')).toHaveText(/^4$/)
+  await expect(loss.locator('.recharts-tooltip-item')).toHaveText(/loss : 4$/)
+  await expect(accuracy.locator('.recharts-tooltip-label')).toHaveText(/^4$/)
+  await expect(accuracy.locator('.recharts-tooltip-item')).toHaveText(/accuracy : 3$/)
+
+  // loss has step 5, accuracy does not: the neighbour is named, never passed off as step 5.
+  await hoverLoss(5)
+  await expect(loss.locator('.recharts-tooltip-label')).toHaveText(/^5$/)
+  await expect(accuracy.locator('.recharts-tooltip-label')).toHaveText(/^step 5 · 无数据点（最近 step 4）$/)
+  await expect(accuracy.locator('.recharts-tooltip-item')).toHaveText(/accuracy : 3$/)
+})
+
+test('Recharts samples every series on common steps: complete curves stay unbroken, a real gap still breaks', async ({ page }) => {
+  const continuous = page.locator('#recharts-common-steps .recharts-line-curve')
+  await expect(continuous).toHaveCount(2)
+  for (const curve of await continuous.all()) {
+    // Two complete 0…1499 curves at a 300-point budget used to shatter into 191 and 192 fragments.
+    expect(await subpaths(curve)).toBe(1)
+  }
+
+  const complete = page.locator('#recharts-real-gap .recharts-line-curve[stroke="var(--sl-chart-series-1)"]')
+  const gapped = page.locator('#recharts-real-gap .recharts-line-curve[stroke="var(--sl-chart-series-2)"]')
+  await expect(complete).toBeVisible()
+  await expect(gapped).toBeVisible()
+  expect(await subpaths(complete)).toBe(1)
+  // The second curve really lacks steps 500–999: exactly one break, at that gap.
+  expect(await subpaths(gapped)).toBe(2)
 })
 
 test('Recharts follows Boring light and dark series tokens', async ({ page }) => {
