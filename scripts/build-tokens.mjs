@@ -451,16 +451,30 @@ function generateBoringCss(all) {
     inheritedDarkValue: t.boringValue ?? t.darkValue ?? t.value,
   }));
 
+  // A local Boring light island can sit below a dark root. Boring's own values
+  // are repeated on [data-theme="boring"] below; reset the inherited foundation
+  // dark values too, without duplicating tokens that are identical in both modes.
+  const inheritedLight = all.filter(t => {
+    if (t.boringValue != null) return false;
+    const darkResolved = t.boringDarkValue ?? t.darkValue ?? t.value;
+    return darkResolved !== t.value;
+  }).map(t => ({
+    ...t,
+    inheritedLightValue: t.value,
+  }));
+
   const lines = [
     '/* SwanLab Design Tokens — theme-boring.css',
     ' * Auto-generated from tokens.json (W3C DTCG modes: boring, boring-dark)',
     ' * Do not edit by hand — run `pnpm tokens:build` to regenerate',
     ' *',
     ' * Load after foundation.css. :root intentionally makes Boring Gray the',
-    ' * default even when a host rewrites or removes data-theme.',
+    ' * default even when a host rewrites or removes data-theme. The explicit',
+    ' * boring selector also supports a local light island below a dark root.',
     ' */',
     '',
-    ':root {',
+    ':root,',
+    '[data-theme="boring"] {',
   ];
   appendTokenSections(lines, boring, 'boringValue');
   lines.push('}', '');
@@ -476,6 +490,14 @@ function generateBoringCss(all) {
     lines.push(' * These are not Boring-specific recolors of chart or information tokens. */');
     lines.push('[data-theme="boring-dark"] {');
     appendTokenSections(lines, inheritedDark, 'inheritedDarkValue');
+    lines.push('}', '');
+  }
+
+  if (inheritedLight.length > 0) {
+    lines.push('/* Foundation light values restored inside a local Boring light island.');
+    lines.push(' * This prevents a dark ancestor leaking status, chart or information tokens. */');
+    lines.push('[data-theme="boring"] {');
+    appendTokenSections(lines, inheritedLight, 'inheritedLightValue');
     lines.push('}', '');
   }
 

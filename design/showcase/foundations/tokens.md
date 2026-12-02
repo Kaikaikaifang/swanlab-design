@@ -11,7 +11,7 @@ order: 6
 ```text
 design/tokens/tokens.json
   ├─ pnpm tokens:build       → foundation.css（默认 :root + [data-theme="dark"]）
-  │                            theme-boring.css（Boring :root、dark / boring-dark 覆盖、raft-ui 别名层）
+  │                            theme-boring.css（Boring :root、局部明暗岛、dark / boring-dark 覆盖、raft-ui 别名层）
   ├─ pnpm tokens:build:rn    → packages/core/src/theme.generated.ts（theme / themeDark / themeBoring / themeBoringDark）
   └─ scripts/build-tokens.mjs → uno-preset.ts 的消费方（apps/docs）读到同一批 --sl-*
 ```
