@@ -8,7 +8,7 @@
   "raftCompat": {
     "aliases": 95,
     "hostStates": 5,
-    "contrastChecks": 25
+    "contrastChecks": 35
   },
   "contrast": {
     "semantic": {
