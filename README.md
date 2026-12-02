@@ -46,6 +46,17 @@ pnpm install
 pnpm tokens:build   # Regenerates foundation.css from tokens.json
 ```
 
+### Component gallery
+
+`apps/docs` is the reference consumer of the tokens and components, and of the UnoCSS preset below: its page layer (spacing, surfaces, text colors, fonts) is generated from `presetSwanLab()`, so a broken preset shows up here first.
+
+```bash
+pnpm -r build                                   # core / ui / docs production builds
+pnpm --filter @swanlab/docs exec vite preview   # http://127.0.0.1:4173/swanlab-design/
+```
+
+The gallery follows the host's `data-theme` attribute (`boring` by default, `light`, `dark`, `boring-dark`); it has no theme switch of its own.
+
 ---
 
 ## Token usage
@@ -84,7 +95,7 @@ export default defineConfig({
 })
 ```
 
-Then use the design-system shortcuts in your markup:
+`apps/docs/uno.config.ts` is the working example (the gallery imports the preset from `design/tokens/uno-preset.ts`). Then use the design-system shortcuts in your markup:
 
 ```html
 <!-- Status badge -->

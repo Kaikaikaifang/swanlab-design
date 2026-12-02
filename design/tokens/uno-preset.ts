@@ -89,21 +89,22 @@ export default function presetSwanLab(): Preset {
         },
       },
 
+      // Fonts follow the token layer (tokens.json → --sl-font-*), like every colour here.
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: 'var(--sl-font-sans)',
+        mono: 'var(--sl-font-mono)',
       },
 
       fontSize: {
-        xs:   ['12px', { lineHeight: '1.5' }],
-        sm:   ['14px', { lineHeight: '1.5' }],
-        base: ['16px', { lineHeight: '1.5' }],
-        lg:   ['18px', { lineHeight: '1.375' }],
-        xl:   ['20px', { lineHeight: '1.375' }],
-        '2xl': ['24px', { lineHeight: '1.25' }],
-        '3xl': ['28px', { lineHeight: '1.25' }],
-        '4xl': ['32px', { lineHeight: '1.25' }],
-        '5xl': ['36px', { lineHeight: '1.25' }],
+        xs:   ['12px', { 'line-height': '1.5' }],
+        sm:   ['14px', { 'line-height': '1.5' }],
+        base: ['16px', { 'line-height': '1.5' }],
+        lg:   ['18px', { 'line-height': '1.375' }],
+        xl:   ['20px', { 'line-height': '1.375' }],
+        '2xl': ['24px', { 'line-height': '1.25' }],
+        '3xl': ['28px', { 'line-height': '1.25' }],
+        '4xl': ['32px', { 'line-height': '1.25' }],
+        '5xl': ['36px', { 'line-height': '1.25' }],
       },
 
       fontWeight: {
