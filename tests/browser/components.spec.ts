@@ -254,6 +254,8 @@ test('Recharts tooltip stays inside a 296px chart container on Boring Dark', asy
   await expect(primary).toBeVisible({ timeout: 10_000 })
   await expect(primary.locator('.recharts-line-curve').first()).toBeVisible()
   await expect(secondary).toBeVisible()
+  // ResponsiveContainer re-measures asynchronously; hovering before it does lands outside the chart.
+  await expect.poll(async () => Math.round((await primary.boundingBox())?.width ?? 0)).toBe(218)
   const box = await primary.boundingBox()
   if (!box) throw new Error('Primary Recharts chart has no layout box')
   await page.mouse.move(box.x + box.width - 30, box.y + 80)
