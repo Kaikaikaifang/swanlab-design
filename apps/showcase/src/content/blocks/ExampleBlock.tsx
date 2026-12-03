@@ -17,11 +17,23 @@ import { cn } from '@botiverse/raft-ui/cn'
 import { useTheme } from '../../app/theme'
 import { LazyExample } from '../../app/LazyExample'
 import { exampleSource, hasExample } from '../examples'
+import { ThemeScope } from './ThemeScope'
 
 export type ExampleTheme = 'page' | 'light' | 'dark' | 'both'
 type Mode = 'light' | 'dark'
 
 const LABELS: Record<ExampleTheme, string> = { page: 'Page', light: 'Light', dark: 'Dark', both: 'Both' }
+
+type RaftPorthole = {
+  use(capability: 'clipboard'): Promise<{ copy(text: string): Promise<void> } | null>
+}
+
+// Raft artifacts expose `porthole` and forbid frames created by the page. Ordinary
+// previews keep real iframe viewports; the artifact uses theme-scoped divs instead.
+const RAFT_PORTHOLE = typeof window !== 'undefined' && 'porthole' in window
+  ? (window as unknown as { porthole: RaftPorthole }).porthole
+  : null
+const SUPPORTS_NESTED_FRAMES = !RAFT_PORTHOLE
 
 export type EmbedMessage = { source: 'swanlab-showcase-embed'; embed: string; mode: Mode; height: number }
 
@@ -32,11 +44,10 @@ export function embedUrl(path: string, mode: Mode, frame: 'island' | 'phone'): s
 
 /**
  * An `example` block: the composition rendered live, then its source. Page follows the
- * site's mode and renders inline. Light, Dark and Both pin the mode — in a frame, with the
- * theme on that frame's own <html>: the Boring light values live on `:root` only, so a
- * nested `data-theme="boring"` div inside a dark page would still inherit the dark values
- * (and raft-ui reads the root's `.dark` class). A frame sidesteps every cascade; Phone loads
- * the same composition in a 375px frame so media queries see a phone.
+ * site's mode and renders inline. Light, Dark and Both pin the mode in a frame where the
+ * host allows one; restricted artifact viewers use a local ThemeScope with the same token
+ * values. Phone uses a real 375px viewport where frames are available, and degrades to a
+ * 375px content mock-up (not an independent media-query viewport) where they are not.
  */
 export function ExampleBlock({ path }: { path: string }) {
   const [source, setSource] = useState<string | null>(null)
@@ -76,9 +87,20 @@ export function ExampleBlock({ path }: { path: string }) {
 
   const copy = async () => {
     if (!source) return
-    await navigator.clipboard?.writeText(source)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1200)
+    try {
+      if (RAFT_PORTHOLE) {
+        const clipboard = await RAFT_PORTHOLE.use('clipboard')
+        if (!clipboard) return
+        await clipboard.copy(source)
+      } else {
+        if (!navigator.clipboard) return
+        await navigator.clipboard.writeText(source)
+      }
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 1200)
+    } catch {
+      setCopied(false)
+    }
   }
 
   return (
@@ -131,21 +153,42 @@ export function ExampleBlock({ path }: { path: string }) {
               {modes.length === 2 ? (
                 <span className="absolute top-2 left-3 font-mono text-mono-meta text-foreground-hint">{mode}</span>
               ) : null}
-              <iframe
-                title={`${path} · ${mode}`}
-                src={embedUrl(path, mode, frame)}
-                data-example-frame={mode}
-                className={cn(
-                  'block w-full border-0 bg-layer-canvas',
-                  frame === 'phone' ? 'h-[560px] max-w-[375px] rounded-container border border-line-seam' : 'overflow-hidden',
-                )}
-                style={frame === 'island' ? { height: Math.max(160, heights[mode] ?? 240) } : undefined}
-                scrolling={frame === 'island' ? 'no' : 'yes'}
-              />
+              {SUPPORTS_NESTED_FRAMES ? (
+                <iframe
+                  title={`${path} · ${mode}`}
+                  src={embedUrl(path, mode, frame)}
+                  data-example-frame={mode}
+                  className={cn(
+                    'block w-full border-0 bg-layer-canvas',
+                    frame === 'phone' ? 'h-[560px] max-w-[375px] rounded-container border border-line-seam' : 'overflow-hidden',
+                  )}
+                  style={frame === 'island' ? { height: Math.max(160, heights[mode] ?? 240) } : undefined}
+                  scrolling={frame === 'island' ? 'no' : 'yes'}
+                />
+              ) : (
+                <ThemeScope
+                  mode={mode}
+                  data-example-preview={mode}
+                  className={cn(
+                    'block w-full bg-layer-canvas text-foreground',
+                    frame === 'phone'
+                      ? 'h-[560px] max-w-[375px] overflow-y-auto rounded-container border border-line-seam'
+                      : 'flex min-h-40 items-center justify-center-safe p-4',
+                  )}
+                >
+                  <LazyExample path={path} />
+                </ThemeScope>
+              )}
             </div>
           ))
         )}
       </div>
+
+      {!SUPPORTS_NESTED_FRAMES && phone ? (
+        <p className="border-t border-line-hairline bg-layer-canvas px-3 py-2 text-caption text-foreground-hint">
+          当前查看器不支持独立视口；这里是 375px 内容宽度预览，媒体查询仍跟随页面宽度。
+        </p>
+      ) : null}
 
       {showCode && source ? (
         <CodeBlock className="rounded-none border-0 border-t border-line-hairline">

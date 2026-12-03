@@ -25,9 +25,11 @@ order: 5
 
 加载顺序决定谁赢：先 raft-ui 的样式（带 Tailwind preflight），再 `foundation.css` 与 `theme-boring.css`。后者的末尾是 95 个语义别名（`--foreground`、`--layer-*`、`--line-*`、`--fill-*`、`--you`、`--selected`…），全部指向同一批 `--sl-*`，所以 raft-ui 的组件放在一个 `[data-theme]` 容器里就会跟随 Boring。
 
-## 为什么局部的明暗岛要用 frame
+## 局部明暗岛与受限查看器
 
-Boring 浅色的 `--sl-*` 只声明在 `:root` 上，深色覆盖写在 `[data-theme="dark"]` / `[data-theme="boring-dark"]`。于是在深色页面里嵌一个 `<div data-theme="boring">`，它继承到的仍是根上的深色值；raft-ui 又是按根节点的 `.dark` 类取值的。要在一个页面里并排显示浅色与深色（本站示例的 Light / Dark / Both），就把示例放进 iframe，把这一对属性加类设在 frame 自己的 `<html>` 上——级联问题一次绕开，媒体查询也真实。产品里若需要局部明暗岛，同样用 frame；或者在 `:root, [data-theme="boring"]` 上声明完整的浅色全集（现在没有这样做，因为它会让 CSS 体积翻倍）。
+局部明暗岛使用同一对输入：容器上的 `data-theme="boring"` / `data-theme="boring-dark"`，以及派生的 `.light` / `.dark` 类。`theme-boring.css` 不仅在 `:root` 上定义 Boring 浅色，也在显式 `[data-theme="boring"]` 上重述这些值，并恢复继承来的 foundation 浅色基线；因此深色根节点里的浅色岛不会漏入状态色、图表色或信息色的暗色值。raft-ui 别名层同样认局部类，不需要第二套颜色。
+
+普通预览里，Light / Dark / Both 用独立 frame，Phone 也因此拥有真实的 375px 媒体查询视口。Raft artifact 禁止页面再创建 frame：站点检测到它的 `porthole` 宿主能力后，自动改用上述局部主题容器；Phone 此时是 **375px 内容宽度模型**，媒体查询仍跟随外层页面，界面会明确标注这个差别，不把它冒充真实设备视口。
 
 ## 示例里的明暗
 

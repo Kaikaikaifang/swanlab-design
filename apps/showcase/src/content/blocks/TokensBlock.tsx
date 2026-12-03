@@ -7,7 +7,7 @@ type Vars = Map<string, string>
 function parseVars(css: string, light: Vars, dark: Vars) {
   for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const isDark = /data-theme="(dark|boring-dark)"/.test(selector) && !/:root/.test(selector)
-    const isLight = /:root/.test(selector) && !/data-theme="(dark|boring-dark)"/.test(selector)
+    const isLight = !isDark && /:root|data-theme="boring"/.test(selector)
     if (!isDark && !isLight) continue
     const target = isDark ? dark : light
     for (const [, name, value] of body.matchAll(/(--sl-[a-z0-9-]+):\s*([^;]+);/g)) target.set(name, value.trim())

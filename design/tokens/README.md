@@ -34,9 +34,9 @@ Chart series and information-status colors have no Boring-specific recolor. Thei
 Run `pnpm tokens:build` to generate:
 
 - `foundation.css`: default `:root` plus `[data-theme="dark"]`.
-- `theme-boring.css`: Boring `:root`, shared `[data-theme="dark"]` / `[data-theme="boring-dark"]` overrides, and the inherited foundation-dark baseline required by the explicit `boring-dark` name.
+- `theme-boring.css`: Boring `:root` plus an explicit local `[data-theme="boring"]` scope, shared `[data-theme="dark"]` / `[data-theme="boring-dark"]` overrides, and the inherited foundation baselines required by the explicit `boring-dark` name and by a light island below a dark root.
 
-Loading `theme-boring.css` after `foundation.css` makes Boring Gray the default even when a host rewrites or removes `data-theme`. Host `dark` and explicit `boring-dark` resolve to the same final variables.
+Loading `theme-boring.css` after `foundation.css` makes Boring Gray the default even when a host rewrites or removes `data-theme`. Host `dark` and explicit `boring-dark` resolve to the same final variables. A nested `[data-theme="boring"]` restores both Boring light values and inherited foundation light values, so local light/dark islands do not leak an ancestor's mode.
 
 Run `pnpm tokens:build:rn` to generate `packages/core/src/theme.generated.ts` with all four exports above.
 

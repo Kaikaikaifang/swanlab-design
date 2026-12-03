@@ -153,6 +153,74 @@ test('a Light frame is light on a dark page, and a Dark frame dark on a light pa
   expect(await frameState(dark)).toMatchObject({ attr: 'boring-dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
 })
 
+test('Raft artifact previews avoid nested frames and keep light and dark islands readable', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(String(error)))
+  await page.addInitScript(() => {
+    // Raft's artifact sandbox exposes porthole and rejects nested frame creation.
+    Object.defineProperty(window, 'porthole', {
+      configurable: true,
+      value: {
+        use: async (capability: string) => capability === 'clipboard'
+          ? { copy: async (text: string) => { (window as any).__artifactCopy = text } }
+          : null,
+      },
+    })
+    const createElement = document.createElement.bind(document)
+    document.createElement = ((tagName: string, options?: ElementCreationOptions) => {
+      if (tagName.toLowerCase() === 'iframe') {
+        throw new DOMException("Frame elements aren't available here", 'NotSupportedError')
+      }
+      return createElement(tagName, options)
+    }) as typeof document.createElement
+  })
+  await page.setViewportSize({ width: 653, height: 844 })
+  await page.goto('/#/components/button')
+  const block = page.locator('figure').first()
+
+  await block.getByRole('radio', { name: 'Both' }).click()
+  const previews = block.locator('[data-example-preview]')
+  await expect(previews).toHaveCount(2)
+  await expect(block.locator('iframe')).toHaveCount(0)
+  const light = block.locator('[data-example-preview="light"]')
+  const dark = block.locator('[data-example-preview="dark"]')
+  await expect(light.getByRole('button', { name: '保存', exact: true })).toBeVisible()
+  await expect(dark.getByRole('button', { name: '保存', exact: true })).toBeVisible()
+  expect(await light.evaluate(node => ({
+    attr: node.getAttribute('data-theme'),
+    bg: getComputedStyle(node).backgroundColor,
+    color: getComputedStyle(node).color,
+  }))).toMatchObject({ attr: 'boring', bg: 'rgb(255, 255, 255)', color: 'oklch(0.14 0 0)' })
+  expect(await dark.evaluate(node => ({
+    attr: node.getAttribute('data-theme'),
+    bg: getComputedStyle(node).backgroundColor,
+    color: getComputedStyle(node).color,
+  }))).toMatchObject({ attr: 'boring-dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
+
+  // A local light island must reset inherited foundation tokens as well as Boring tokens.
+  await page.getByRole('button', { name: '切换到深色' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'boring-dark')
+  expect(await light.evaluate(node => getComputedStyle(node).getPropertyValue('--sl-status-running-bg').trim())).toBe('#dbeafe')
+  expect(await light.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 255, 255)')
+  expect(await page.locator('article').evaluate(node => getComputedStyle(node).color)).toBe('oklch(0.93 0 0)')
+
+  // The restricted host gets a 375px content mock-up, never a nested phone frame.
+  await block.getByRole('button', { name: '手机宽度' }).click()
+  await expect(previews).toHaveCount(2)
+  expect((await previews.first().boundingBox())!.width).toBeLessThanOrEqual(375)
+  await expect(block.getByText(/媒体查询仍跟随页面宽度/)).toBeVisible()
+  await block.getByRole('radio', { name: 'Page' }).click()
+  await expect(previews).toHaveCount(1)
+  await expect(block.locator('iframe')).toHaveCount(0)
+
+  // Source copying goes through Raft's capability instead of the forbidden web clipboard.
+  await block.getByRole('button', { name: '显示代码' }).click()
+  await block.getByRole('button', { name: '复制代码' }).click()
+  await expect(block.getByText('已复制')).toBeVisible()
+  expect(await page.evaluate(() => (window as any).__artifactCopy)).toContain(`import { Button } from '@swanlab/ui'`)
+  expect(errors).toEqual([])
+})
+
 test('a component page names its status, the raft-ui trade-off and its import line', async ({ page }) => {
   await page.goto('/#/components/pagination-bar')
   await expect(page.locator('article header').getByText('产品在用')).toBeVisible()

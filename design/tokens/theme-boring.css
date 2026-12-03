@@ -3,10 +3,12 @@
  * Do not edit by hand — run `pnpm tokens:build` to regenerate
  *
  * Load after foundation.css. :root intentionally makes Boring Gray the
- * default even when a host rewrites or removes data-theme.
+ * default even when a host rewrites or removes data-theme. The explicit
+ * boring selector also supports a local light island below a dark root.
  */
 
-:root {
+:root,
+[data-theme="boring"] {
   /* Brand */
   --sl-brand-50: oklch(0.99 0 0);
   --sl-brand-100: oklch(0.975 0 0);
@@ -200,6 +202,57 @@
   --sl-semantic-info-text: #93c5fd;
   --sl-semantic-info-border: #1d4ed8;
   --sl-semantic-info-icon: #60a5fa;
+}
+
+/* Foundation light values restored inside a local Boring light island.
+ * This prevents a dark ancestor leaking status, chart or information tokens. */
+[data-theme="boring"] {
+  /* Status */
+  --sl-status-running-bg: #dbeafe;
+  --sl-status-running-text: #1d4ed8;
+  --sl-status-running-border: #93c5fd;
+  --sl-status-running-icon: #3b82f6;
+  --sl-status-finished-bg: #d1fae5;
+  --sl-status-finished-text: #047857;
+  --sl-status-finished-border: #6ee7b7;
+  --sl-status-finished-icon: #10b981;
+  --sl-status-crashed-bg: #fee2e2;
+  --sl-status-crashed-text: #b91c1c;
+  --sl-status-crashed-border: #fca5a5;
+  --sl-status-crashed-icon: #ef4444;
+  --sl-status-stopped-bg: #fef3c7;
+  --sl-status-stopped-text: #b45309;
+  --sl-status-stopped-border: #fcd34d;
+  --sl-status-stopped-icon: #f59e0b;
+  --sl-status-failed-bg: #fee2e2;
+  --sl-status-failed-text: #b91c1c;
+  --sl-status-failed-border: #fca5a5;
+  --sl-status-failed-icon: #ef4444;
+
+  /* Semantic — Interactive */
+  --sl-interactive-danger-bg: #ef4444;
+  --sl-interactive-danger-border: #dc2626;
+
+  /* Data Freshness */
+  --sl-freshness-live-bg: #d1fae5;
+  --sl-freshness-live-text: #047857;
+  --sl-freshness-live-icon: #10b981;
+  --sl-freshness-updating-bg: #dbeafe;
+  --sl-freshness-updating-text: #1d4ed8;
+  --sl-freshness-updating-icon: #3b82f6;
+
+  /* Chart */
+  --sl-chart-series-1: #2563eb;
+
+  /* Semantic — Warning / Info */
+  --sl-semantic-warning-bg: #fef3c7;
+  --sl-semantic-warning-text: #b45309;
+  --sl-semantic-warning-border: #fcd34d;
+  --sl-semantic-warning-icon: #f59e0b;
+  --sl-semantic-info-bg: #dbeafe;
+  --sl-semantic-info-text: #1d4ed8;
+  --sl-semantic-info-border: #93c5fd;
+  --sl-semantic-info-icon: #3b82f6;
 }
 
 /* ── raft-ui compatibility ───────────────────────────────────────────
