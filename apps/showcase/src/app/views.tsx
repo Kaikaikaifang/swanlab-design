@@ -190,7 +190,7 @@ export function EmbedView({ path, mode, frame }: { path: string; mode: 'light' |
   }, [path, mode, frame])
 
   return (
-    <ThemeScope mode={mode} className="flex w-full flex-col items-center justify-center-safe bg-layer-canvas p-4">
+    <ThemeScope mode={mode} className="flex w-full flex-col items-center justify-center-safe bg-layer-canvas">
       <LazyExample path={path} />
     </ThemeScope>
   )

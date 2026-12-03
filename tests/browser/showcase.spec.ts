@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import metrics from '../../apps/showcase/src/data/metrics.json' with { type: 'json' }
 
 const routes = async (page: Page) =>
@@ -111,7 +111,9 @@ test('an example block pins light and dark in frames of their own, opens a phone
   expect(await frameState(light)).toMatchObject({ attr: 'boring', cls: 'light', bg: 'rgb(255, 255, 255)', color: 'oklch(0.14 0 0)' })
   expect(await frameState(dark)).toMatchObject({ attr: 'boring-dark', cls: 'dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
   // The island frames size to their content instead of scrolling.
-  await expect.poll(async () => (await block.locator('iframe[data-example-frame]').first().boundingBox())?.height ?? 0).toBeGreaterThan(160)
+  const island = block.locator('iframe[data-example-frame]').first()
+  await expect.poll(async () => (await island.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(160)
+  expect((await island.boundingBox())!.height).toBeLessThan(240)
   expect(await light.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden')
 
   // Phone: the same composition in a 375px frame so media queries see a phone.
@@ -219,6 +221,145 @@ test('Raft artifact previews avoid nested frames and keep light and dark islands
   await expect(block.getByText('已复制')).toBeVisible()
   expect(await page.evaluate(() => (window as any).__artifactCopy)).toContain(`import { Button } from '@swanlab/ui'`)
   expect(errors).toEqual([])
+})
+
+test('a warmed example does not flash skeletons when switching theme modes', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  await block.evaluate(node => {
+    const count = (added: Node) => added instanceof Element
+      ? (added.matches('[data-slot="skeleton"]') ? 1 : 0) + added.querySelectorAll('[data-slot="skeleton"]').length
+      : 0
+    ;(window as any).__skeletonFlashes = 0
+    ;(window as any).__skeletonObserver = new MutationObserver(mutations => {
+      for (const mutation of mutations) for (const added of mutation.addedNodes) {
+        (window as any).__skeletonFlashes += count(added)
+      }
+    })
+    ;(window as any).__skeletonObserver.observe(node, { childList: true, subtree: true })
+  })
+
+  for (const mode of ['Light', 'Dark', 'Both', 'Page']) {
+    await block.getByRole('radio', { name: mode }).click()
+    await expect(block.getByRole('radio', { name: mode })).toBeChecked()
+    await expect(block.getByText('resnet50-baseline').first()).toBeVisible()
+  }
+  expect(await page.evaluate(() => (window as any).__skeletonFlashes)).toBe(0)
+  await page.evaluate(() => (window as any).__skeletonObserver.disconnect())
+})
+
+test('artifact phone previews size to their content instead of leaving a blank 560px canvas', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.setViewportSize({ width: 653, height: 844 })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  await block.getByRole('radio', { name: 'Both' }).click()
+  await block.getByRole('button', { name: '手机宽度' }).click()
+  const previews = block.locator('[data-example-preview]')
+  await expect(previews).toHaveCount(2)
+  await expect(previews.first().getByText('resnet50-baseline')).toBeVisible()
+  await expect(previews.nth(1).getByText('resnet50-baseline')).toBeVisible()
+
+  for (const preview of await previews.all()) {
+    const { outer, content } = await preview.evaluate(node => ({
+      outer: node.clientHeight,
+      content: Math.max(...Array.from(node.children).map(child => (child as HTMLElement).offsetHeight)),
+    }))
+    expect(outer - content).toBeLessThan(24)
+  }
+})
+
+test('theme modes keep the same example at the same canvas position', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.setViewportSize({ width: 653, height: 844 })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  let baseline: { x: number; y: number } | null = null
+
+  for (const mode of ['Page', 'Light', 'Dark', 'Both']) {
+    await block.getByRole('radio', { name: mode }).click()
+    const text = block.getByText('resnet50-baseline').first()
+    await expect(text).toBeVisible()
+    const figureBox = (await block.boundingBox())!
+    const textBox = (await text.boundingBox())!
+    const point = { x: textBox.x - figureBox.x, y: textBox.y - figureBox.y }
+    if (!baseline) baseline = point
+    expect(point.x, `${mode} keeps horizontal padding`).toBeCloseTo(baseline.x, 0)
+    expect(point.y, `${mode} keeps vertical padding`).toBeCloseTo(baseline.y, 0)
+  }
+})
+
+test('checkpoint B StatusBadge and Section examples expose real states and interactions', async ({ page }) => {
+  await page.goto('/#/components/status-badge')
+  const badges = page.locator('figure').first()
+  for (const name of ['运行中', '已完成', '已崩溃', '已停止', '已归档', '等待中', '已删除', '已失败']) {
+    await expect(badges.getByRole('status', { name }).first()).toBeVisible()
+  }
+  await expect(page.locator('figure').nth(1).getByText('CUDA out of memory · batch size 256')).toBeVisible()
+
+  await page.goto('/#/components/section')
+  const section = page.locator('figure').first()
+  await section.getByRole('button', { name: '添加指标' }).click()
+  await expect(section.getByText('custom/metric-1')).toBeVisible()
+  await section.getByRole('button', { name: '折叠' }).click()
+  await expect(section.getByText('custom/metric-1')).toBeHidden()
+  await section.getByRole('button', { name: '展开' }).click()
+  await expect(section.getByText('custom/metric-1')).toBeVisible()
+
+  // The real viewport media query collapses the declared three columns at 390px.
+  await page.setViewportSize({ width: 390, height: 844 })
+  const columns = await section.locator('[data-metric-card]').first().evaluate(node =>
+    getComputedStyle(node.parentElement!).gridTemplateColumns.split(' ').length,
+  )
+  expect(columns).toBe(1)
+  await expectNoOverflow(page)
+})
+
+/** Page x of a training step, read from the chart's own plot area. */
+async function chartStepX(chart: Locator, step: number, min: number, max: number): Promise<number> {
+  const [x1, x2] = await chart.locator('.recharts-cartesian-grid-horizontal line').first()
+    .evaluate(line => [Number(line.getAttribute('x1')), Number(line.getAttribute('x2'))])
+  const box = await chart.boundingBox()
+  if (!box) throw new Error('Chart has no layout box')
+  const x = box.x + x1 + ((step - min) / (max - min)) * (x2 - x1)
+  return Math.min(Math.max(x, box.x + x1 + 0.5), box.x + x2 - 0.5)
+}
+
+test('the sync example compares exact steps and names a missing nearest step', async ({ page }) => {
+  await page.goto('/#/charts/sync')
+  const example = page.locator('figure').first()
+  const charts = example.locator('.recharts-wrapper')
+  await expect(charts).toHaveCount(2)
+  const loss = charts.nth(0)
+  const accuracy = charts.nth(1)
+  await expect(loss.locator('.recharts-line-curve')).toBeVisible()
+  await expect(accuracy.locator('.recharts-line-curve')).toBeVisible()
+  await loss.scrollIntoViewIfNeeded()
+  const box = (await loss.boundingBox())!
+  const hoverLoss = async (step: number) => {
+    await page.mouse.move(await chartStepX(loss, step, 0, 5), box.y + 60)
+  }
+
+  await hoverLoss(4)
+  await expect(loss.locator('.recharts-tooltip-label')).toHaveText(/^4$/)
+  await expect(loss.locator('.recharts-tooltip-item')).toHaveText(/train\/loss : 0\.36$/)
+  await expect(accuracy.locator('.recharts-tooltip-label')).toHaveText(/^4$/)
+  await expect(accuracy.locator('.recharts-tooltip-item')).toHaveText(/train\/accuracy : 0\.84$/)
+
+  await hoverLoss(3)
+  await expect(loss.locator('.recharts-tooltip-label')).toHaveText(/^3$/)
+  await expect(accuracy.locator('.recharts-tooltip-label')).toHaveText(/^step 3 · 无数据点（最近 step 2）$/)
+  await expect(accuracy.locator('.recharts-tooltip-item')).toHaveText(/train\/accuracy : 0\.72$/)
 })
 
 test('a component page names its status, the raft-ui trade-off and its import line', async ({ page }) => {

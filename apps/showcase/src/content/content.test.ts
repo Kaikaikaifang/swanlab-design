@@ -13,14 +13,11 @@ import metrics from '../data/metrics.json'
  * link to any other missing page fails here, so the site never ships a dead end.
  */
 const PENDING_CHECKPOINT_B = new Set([
-  '/components/status-badge',
-  '/components/section',
   '/components/empty-state',
   '/components/skeleton',
   '/components/chart-panel',
   '/components/line-chart-recharts',
   '/components/resizable-overlay',
-  '/charts/sync',
   '/charts/tooltip',
   '/patterns/experiment-list',
   '/patterns/narrow',
@@ -40,7 +37,7 @@ describe('showcase content resolves', () => {
   it('has a home page, every section in order and a components index', () => {
     expect(pageAt('/')?.title).toBe('SwanLab Design System')
     expect(pageAt('/components')?.slug).toBe('')
-    expect(componentPages.map(page => page.slug)).toEqual(['button', 'pagination-bar', 'line-chart'])
+    expect(componentPages.map(page => page.slug)).toEqual(['button', 'pagination-bar', 'line-chart', 'status-badge', 'section'])
   })
 
   it('every example block names a composition that exists', () => {

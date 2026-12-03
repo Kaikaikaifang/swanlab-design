@@ -486,15 +486,17 @@
     }
   },
   "components": {
-    "count": 3,
+    "count": 5,
     "names": [
       "Button",
       "LineChart",
-      "PaginationBar"
+      "PaginationBar",
+      "Section",
+      "StatusBadge"
     ]
   },
   "tests": {
     "unit": 29,
-    "browser": 30
+    "browser": 35
   }
 }
