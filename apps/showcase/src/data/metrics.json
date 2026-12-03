@@ -486,17 +486,24 @@
     }
   },
   "components": {
-    "count": 5,
+    "count": 12,
     "names": [
       "Button",
+      "ChartPanel",
+      "EmptyState",
       "LineChart",
+      "LineChart · Recharts 渲染器",
       "PaginationBar",
+      "ResizableOverlay",
       "Section",
-      "StatusBadge"
+      "Skeleton",
+      "Spinner",
+      "StatusBadge",
+      "Tabs"
     ]
   },
   "tests": {
     "unit": 29,
-    "browser": 36
+    "browser": 40
   }
 }

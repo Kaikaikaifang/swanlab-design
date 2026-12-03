@@ -19,7 +19,7 @@ test('home states generated numbers and a live composed example', async ({ page 
   await expect(page.getByText(String(metrics.components.count), { exact: true })).toBeVisible()
   await expect(page.locator('figure').getByRole('navigation', { name: '分页' })).toBeVisible()
   await expect(page.locator('figure').getByText('已完成').first()).toBeVisible()
-  await expect(page.getByRole('link', { name: '#19' })).toHaveAttribute('href', /pull\/19$/)
+  await expect(page.getByRole('link', { name: '#24' })).toHaveAttribute('href', /pull\/24$/)
   await expectNoOverflow(page)
   expect(errors).toEqual([])
 })
@@ -388,6 +388,98 @@ test('token and contrast tables show generated values, and the phone frame rende
   await expect(page.getByRole('button', { name: '保存', exact: true })).toBeVisible()
   await expect(page.locator('header')).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'boring-dark')
+})
+
+test('remaining feedback examples keep empty, loading and error states distinct', async ({ page }) => {
+  await page.goto('/#/components/empty-state')
+  await expect(page.getByText('暂无数据', { exact: true })).toBeVisible()
+  await expect(page.getByText('没有匹配的结果', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '清除搜索' })).toBeVisible()
+
+  await page.goto('/#/components/skeleton')
+  await expect(page.locator('[aria-busy="true"][aria-label="正在加载实验详情"]')).toBeVisible()
+  await page.goto('/#/components/spinner')
+  await expect(page.getByRole('status', { name: '正在保存指标' })).toBeVisible()
+  await expect(page.getByRole('status', { name: '正在同步实验' })).toBeVisible()
+
+  await page.goto('/#/components/chart-panel')
+  await expect(page.locator('[aria-live="polite"][aria-label="加载中"]')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: '请求超时，请检查网络后重试' })).toBeVisible()
+})
+
+test('raft tabs support keyboard navigation and overlay resizing snaps on mouseup', async ({ page }) => {
+  await page.goto('/#/components/tabs')
+  const legacy = page.locator('section').filter({ hasText: '@swanlab/ui（对照）' })
+  const raft = page.locator('section').filter({ hasText: 'raft-ui（新代码）' })
+  await legacy.getByRole('tab', { name: '图表' }).click()
+  await expect(legacy.getByText('当前：图表')).toBeVisible()
+  await raft.getByRole('tab', { name: '图表' }).click()
+  await expect(raft.getByText('当前：图表')).toBeVisible()
+  await raft.getByRole('tab', { name: '图表' }).press('ArrowRight')
+  await raft.getByRole('tab', { name: '日志' }).press('Enter')
+  await expect(raft.getByText('当前：日志')).toBeVisible()
+
+  await page.goto('/#/components/resizable-overlay')
+  const handle = page.locator('[title="拖拽调整大小"]')
+  await handle.scrollIntoViewIfNeeded()
+  const box = (await handle.boundingBox())!
+  await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width + 61, box.y + box.height + 41, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.getByText('380 × 260', { exact: true })).toBeVisible()
+})
+
+test('experiment patterns recover search, page, retry, detail tabs and narrow rows', async ({ page }) => {
+  await page.goto('/#/patterns/experiment-list')
+  await expect(page.getByText('exp-01-resnet')).toBeVisible()
+  await page.getByRole('button', { name: '下一页' }).click()
+  await expect(page.getByText('exp-11-vit')).toBeVisible()
+  await page.getByRole('searchbox', { name: '搜索实验' }).fill('exp-12')
+  await expect(page.getByText('exp-12-swin')).toBeVisible()
+  await expect(page.getByText(/URL 状态投影：page=1 · search=exp-12/)).toBeVisible()
+  await page.getByRole('searchbox', { name: '搜索实验' }).fill('nothing-here')
+  await expect(page.getByText('没有匹配的实验')).toBeVisible()
+  await page.getByRole('button', { name: '清除搜索' }).click()
+  await expect(page.getByText('exp-01-resnet')).toBeVisible()
+  await page.getByRole('button', { name: '模拟失败' }).click()
+  const errorRegion = page.getByRole('alert')
+  await expect(errorRegion.getByText('列表加载失败')).toBeVisible()
+  await expect(errorRegion.getByRole('status')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '下一页' })).toBeDisabled()
+  await errorRegion.getByRole('button', { name: '重试' }).click()
+  await expect(page.getByText('exp-01-resnet')).toBeVisible()
+  await expect(page.getByRole('button', { name: '下一页' })).toBeEnabled()
+
+  await page.goto('/#/patterns/experiment-detail')
+  await page.getByRole('tab', { name: '图表' }).click()
+  await expect(page.locator('figure .recharts-wrapper')).toHaveCount(2)
+  await expect(page.getByText(/\/experiments\/run-02\/chart/)).toBeVisible()
+
+  await page.goto('/#/patterns/narrow')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expectNoOverflow(page)
+  const first = page.locator('.showcase-narrow-row').first()
+  const nameBox = (await first.locator('.showcase-narrow-name').boundingBox())!
+  const createdBox = (await first.locator('.showcase-narrow-created').boundingBox())!
+  expect(createdBox.y).toBeGreaterThan(nameBox.y)
+})
+
+test('the 296px tooltip example stays inside its chart at the right edge', async ({ page }) => {
+  await page.goto('/#/charts/tooltip')
+  const example = page.locator('figure').first()
+  const chart = example.locator('.recharts-wrapper')
+  await expect(chart.locator('.recharts-line-curve')).toBeVisible()
+  await chart.scrollIntoViewIfNeeded()
+  await expect.poll(async () => Math.round((await chart.boundingBox())?.width ?? 0)).toBe(278)
+  const box = (await chart.boundingBox())!
+  await page.mouse.move(await chartStepX(chart, 5, 0, 5), box.y + 60)
+  await expect(chart.locator('.recharts-tooltip-label')).toHaveText(/^5$/)
+  await page.waitForTimeout(150)
+  const tooltipBox = (await chart.locator('.recharts-default-tooltip').boundingBox())!
+  const chartBox = (await chart.boundingBox())!
+  expect(tooltipBox.x).toBeGreaterThanOrEqual(chartBox.x)
+  expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(chartBox.x + chartBox.width + 1)
 })
 
 /** WCAG contrast of two color strings, rasterized through canvas to handle oklch / color-mix. */

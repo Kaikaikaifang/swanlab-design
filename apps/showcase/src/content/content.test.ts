@@ -12,18 +12,7 @@ import metrics from '../data/metrics.json'
  * Pages the site links to but checkpoint B has not written yet. B empties this list; a
  * link to any other missing page fails here, so the site never ships a dead end.
  */
-const PENDING_CHECKPOINT_B = new Set([
-  '/components/empty-state',
-  '/components/skeleton',
-  '/components/chart-panel',
-  '/components/line-chart-recharts',
-  '/components/resizable-overlay',
-  '/charts/tooltip',
-  '/patterns/experiment-list',
-  '/patterns/narrow',
-  '/patterns',
-  '/cross-platform',
-])
+const PENDING_CHECKPOINT_B = new Set<string>()
 
 function blocks(body: string, lang: string): string[] {
   return splitSegments(body).flatMap(segment => (segment.kind === 'block' && segment.lang === lang ? [segment.payload] : []))
@@ -37,7 +26,10 @@ describe('showcase content resolves', () => {
   it('has a home page, every section in order and a components index', () => {
     expect(pageAt('/')?.title).toBe('SwanLab Design System')
     expect(pageAt('/components')?.slug).toBe('')
-    expect(componentPages.map(page => page.slug)).toEqual(['button', 'pagination-bar', 'line-chart', 'status-badge', 'section'])
+    expect(componentPages.map(page => page.slug)).toEqual([
+      'button', 'pagination-bar', 'line-chart', 'status-badge', 'section', 'empty-state', 'skeleton',
+      'spinner', 'chart-panel', 'line-chart-recharts', 'resizable-overlay', 'tabs',
+    ])
   })
 
   it('every example block names a composition that exists', () => {
