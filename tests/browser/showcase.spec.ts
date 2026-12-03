@@ -389,3 +389,53 @@ test('token and contrast tables show generated values, and the phone frame rende
   await expect(page.locator('header')).toHaveCount(0)
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'boring-dark')
 })
+
+/** WCAG contrast of two color strings, rasterized through canvas to handle oklch / color-mix. */
+const CONTRAST = `(a, b) => {
+  const lin = c => c.match(/[\\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })
+  const lum = rgb => 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+  const la = lum(lin(a)), lb = lum(lin(b))
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+}`
+
+test('a real raft-ui toast keeps its title and description readable in both modes (HUD foreground)', async ({ page }) => {
+  for (const mode of ['light', 'dark'] as const) {
+    await page.goto(`/index.html?embed=themes%2Ftoast&mode=${mode}&frame=island`)
+    await page.getByRole('button', { name: '保存' }).click()
+    const title = page.getByText('保存完成', { exact: true })
+    await expect(title).toBeVisible()
+    const measured = await page.evaluate(([contrastSource]) => {
+      const contrast = new Function(`return (${contrastSource})`)() as (a: string, b: string) => number
+      const toRgb = (color: string) => {
+        const canvas = document.createElement('canvas')
+        const context = canvas.getContext('2d')!
+        context.fillStyle = '#000'
+        context.fillRect(0, 0, 1, 1)
+        context.fillStyle = color
+        context.fillRect(0, 0, 1, 1)
+        return `rgb(${[...context.getImageData(0, 0, 1, 1).data.slice(0, 3)].join(', ')})`
+      }
+      const leaf = (text: string) => [...document.querySelectorAll('body *')].find(node => node.childElementCount === 0 && node.textContent?.trim() === text) as HTMLElement
+      const surfaceOf = (node: HTMLElement) => {
+        let current: HTMLElement | null = node
+        while (current) {
+          const background = getComputedStyle(current).backgroundColor
+          if (background && background !== 'rgba(0, 0, 0, 0)') return background
+          current = current.parentElement
+        }
+        return null
+      }
+      const heading = leaf('保存完成')
+      const description = leaf('train/loss 已保存到服务器。')
+      const background = toRgb(surfaceOf(heading))
+      return {
+        theme: document.documentElement.getAttribute('data-theme'),
+        title: contrast(toRgb(getComputedStyle(heading).color), background),
+        description: contrast(toRgb(getComputedStyle(description).color), background),
+      }
+    }, [CONTRAST] as const)
+    expect(measured.theme).toBe(mode === 'dark' ? 'boring-dark' : 'boring')
+    expect(measured.title, `${mode} toast title`).toBeGreaterThanOrEqual(4.5)
+    expect(measured.description, `${mode} toast description`).toBeGreaterThanOrEqual(4.5)
+  }
+})

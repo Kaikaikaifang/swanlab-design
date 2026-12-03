@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { HashRouter } from 'react-router-dom'
+import { ToastProvider } from '@botiverse/raft-ui'
 
 // Order matters: raft-ui (with Tailwind's preflight) first, then the design system's
 // tokens — its compatibility aliases must win over raft-ui's own token values — then the
@@ -28,15 +29,19 @@ const embed = params.get('embed')
 if (embed) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <EmbedView path={embed} mode={params.get('mode') === 'dark' ? 'dark' : 'light'} frame={params.get('frame') === 'phone' ? 'phone' : 'island'} />
+      <ToastProvider>
+        <EmbedView path={embed} mode={params.get('mode') === 'dark' ? 'dark' : 'light'} frame={params.get('frame') === 'phone' ? 'phone' : 'island'} />
+      </ToastProvider>
     </StrictMode>,
   )
 } else {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <HashRouter>
-        <App />
-      </HashRouter>
+      <ToastProvider>
+        <HashRouter>
+          <App />
+        </HashRouter>
+      </ToastProvider>
     </StrictMode>,
   )
 }

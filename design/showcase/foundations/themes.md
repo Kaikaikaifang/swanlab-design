@@ -31,6 +31,16 @@ order: 5
 
 普通预览里，Light / Dark / Both 用独立 frame，Phone 也因此拥有真实的 375px 媒体查询视口。Raft artifact 禁止页面再创建 frame：站点检测到它的 `porthole` 宿主能力后，自动改用上述局部主题容器；Phone 此时是 **375px 内容宽度模型**，媒体查询仍跟随外层页面，界面会明确标注这个差别，不把它冒充真实设备视口。
 
+## HUD：toast 的前景
+
+Toast、tooltip 这类浮在页面上的 HUD 用 `--layer-hud` 做底，也就是图表 tooltip 的底色：浅色模式是深墨面板，深色模式仍是深面板。它的文字因此必须是这个面板自己的文字 token `--sl-chart-tooltip-text`（五种宿主状态 14.5–19.1:1），而不是 `--sl-text-inverse`——后者在深色模式是深墨，深墨落在深面板上就是 1:1（审核 A 的 P1，已修）。次级文字是同一文字色与底色的 70% 混合，仍 ≥ 10:1。
+
+```example
+themes/toast
+```
+
+点「保存」看真实的 raft-ui toast。Toast portal 挂在**当前文档的根节点**，不是示例的局部主题容器：在完整页面里请用顶栏切换全站明暗核对；普通独立 frame 的根在 frame 内，artifact 的无 frame 示例则跟随外层页面根主题，不能把局部 Light / Dark 当成 portal 的局部主题证明。
+
 ## 示例里的明暗
 
 每个示例块右上角的 Page / Light / Dark / Both 就是上面的作用域：Page 跟随全站，Light 与 Dark 各自钉住，Both 并排显示两态。切换全站主题用顶栏的太阳 / 月亮，选择会保存在本地。
