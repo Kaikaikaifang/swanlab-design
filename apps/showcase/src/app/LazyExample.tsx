@@ -20,13 +20,22 @@ class ExampleBoundary extends Component<{ path: string; children: ReactNode }, {
   }
 }
 
+/** Resolved modules are shared by every preview, so theme / phone switches do not reload them. */
+const exampleCache = new Map<string, ComponentType>()
+
 /** Loads a composition by key and renders it on its own. */
 export function LazyExample({ path }: { path: string }) {
-  const [Example, setExample] = useState<ComponentType | null>(null)
+  const [Example, setExample] = useState<ComponentType | null>(() => exampleCache.get(path) ?? null)
   useEffect(() => {
     let cancelled = false
+    const cached = exampleCache.get(path)
+    if (cached) {
+      setExample(() => cached)
+      return
+    }
     setExample(null)
     void loadExample(path).then(component => {
+      if (component) exampleCache.set(path, component)
       if (!cancelled) setExample(() => component)
     })
     return () => {

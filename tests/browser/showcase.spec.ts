@@ -221,6 +221,59 @@ test('Raft artifact previews avoid nested frames and keep light and dark islands
   expect(errors).toEqual([])
 })
 
+test('a warmed example does not flash skeletons when switching theme modes', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  await block.evaluate(node => {
+    const count = (added: Node) => added instanceof Element
+      ? (added.matches('[data-slot="skeleton"]') ? 1 : 0) + added.querySelectorAll('[data-slot="skeleton"]').length
+      : 0
+    ;(window as any).__skeletonFlashes = 0
+    ;(window as any).__skeletonObserver = new MutationObserver(mutations => {
+      for (const mutation of mutations) for (const added of mutation.addedNodes) {
+        (window as any).__skeletonFlashes += count(added)
+      }
+    })
+    ;(window as any).__skeletonObserver.observe(node, { childList: true, subtree: true })
+  })
+
+  for (const mode of ['Light', 'Dark', 'Both', 'Page']) {
+    await block.getByRole('radio', { name: mode }).click()
+    await expect(block.getByRole('radio', { name: mode })).toBeChecked()
+    await expect(block.getByText('resnet50-baseline').first()).toBeVisible()
+  }
+  expect(await page.evaluate(() => (window as any).__skeletonFlashes)).toBe(0)
+  await page.evaluate(() => (window as any).__skeletonObserver.disconnect())
+})
+
+test('artifact phone previews size to their content instead of leaving a blank 560px canvas', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.setViewportSize({ width: 653, height: 844 })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  await block.getByRole('radio', { name: 'Both' }).click()
+  await block.getByRole('button', { name: '手机宽度' }).click()
+  const previews = block.locator('[data-example-preview]')
+  await expect(previews).toHaveCount(2)
+  await expect(previews.first().getByText('resnet50-baseline')).toBeVisible()
+  await expect(previews.nth(1).getByText('resnet50-baseline')).toBeVisible()
+
+  for (const preview of await previews.all()) {
+    const { outer, content } = await preview.evaluate(node => ({
+      outer: node.clientHeight,
+      content: Math.max(...Array.from(node.children).map(child => (child as HTMLElement).offsetHeight)),
+    }))
+    expect(outer - content).toBeLessThan(24)
+  }
+})
+
 test('checkpoint B StatusBadge and Section examples expose real states and interactions', async ({ page }) => {
   await page.goto('/#/components/status-badge')
   const badges = page.locator('figure').first()

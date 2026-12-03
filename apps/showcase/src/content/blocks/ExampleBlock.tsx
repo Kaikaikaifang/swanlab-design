@@ -172,7 +172,7 @@ export function ExampleBlock({ path }: { path: string }) {
                   className={cn(
                     'block w-full bg-layer-canvas text-foreground',
                     frame === 'phone'
-                      ? 'h-[560px] max-w-[375px] overflow-y-auto rounded-container border border-line-seam'
+                      ? 'max-h-[560px] min-h-40 max-w-[375px] overflow-y-auto rounded-container border border-line-seam'
                       : 'flex min-h-40 items-center justify-center-safe p-4',
                   )}
                 >
