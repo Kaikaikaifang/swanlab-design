@@ -13,7 +13,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:browser": "playwright test",
-    "test:browser:install": "playwright install chromium"
+    "test:browser:install": "playwright install chromium",
+    "test:visual:showcase": "playwright test -c playwright.visual.config.ts",
+    "test:visual:showcase:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
+    "test:visual:showcase:docker": "bash scripts/showcase-visual-docker.sh"
   },
   "engines": {
     "node": ">=22.22.2",
