@@ -138,7 +138,7 @@ export function ExampleBlock({ path }: { path: string }) {
 
       <div className={cn('grid', modes.length === 2 && 'md:grid-cols-2')}>
         {inline ? (
-          <div className="relative flex min-h-40 min-w-0 items-center justify-center-safe bg-layer-canvas p-6">
+          <div className="relative flex min-h-40 min-w-0 items-center justify-center-safe bg-layer-canvas px-6 pt-8 pb-6">
             <LazyExample path={path} />
           </div>
         ) : (
@@ -173,7 +173,7 @@ export function ExampleBlock({ path }: { path: string }) {
                     'block w-full bg-layer-canvas text-foreground',
                     frame === 'phone'
                       ? 'max-h-[560px] min-h-40 max-w-[375px] overflow-y-auto rounded-container border border-line-seam'
-                      : 'flex min-h-40 items-center justify-center-safe p-4',
+                      : 'flex min-h-40 items-center justify-center-safe',
                   )}
                 >
                   <LazyExample path={path} />

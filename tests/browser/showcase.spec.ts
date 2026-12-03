@@ -111,7 +111,9 @@ test('an example block pins light and dark in frames of their own, opens a phone
   expect(await frameState(light)).toMatchObject({ attr: 'boring', cls: 'light', bg: 'rgb(255, 255, 255)', color: 'oklch(0.14 0 0)' })
   expect(await frameState(dark)).toMatchObject({ attr: 'boring-dark', cls: 'dark', bg: 'oklch(0.235 0 0)', color: 'oklch(0.93 0 0)' })
   // The island frames size to their content instead of scrolling.
-  await expect.poll(async () => (await block.locator('iframe[data-example-frame]').first().boundingBox())?.height ?? 0).toBeGreaterThan(160)
+  const island = block.locator('iframe[data-example-frame]').first()
+  await expect.poll(async () => (await island.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(160)
+  expect((await island.boundingBox())!.height).toBeLessThan(240)
   expect(await light.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden')
 
   // Phone: the same composition in a 375px frame so media queries see a phone.
@@ -271,6 +273,29 @@ test('artifact phone previews size to their content instead of leaving a blank 5
       content: Math.max(...Array.from(node.children).map(child => (child as HTMLElement).offsetHeight)),
     }))
     expect(outer - content).toBeLessThan(24)
+  }
+})
+
+test('theme modes keep the same example at the same canvas position', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'porthole', { configurable: true, value: { use: async () => null } })
+  })
+  await page.setViewportSize({ width: 653, height: 844 })
+  await page.goto('/')
+  const block = page.locator('figure').first()
+  await expect(block.getByText('resnet50-baseline')).toBeVisible()
+  let baseline: { x: number; y: number } | null = null
+
+  for (const mode of ['Page', 'Light', 'Dark', 'Both']) {
+    await block.getByRole('radio', { name: mode }).click()
+    const text = block.getByText('resnet50-baseline').first()
+    await expect(text).toBeVisible()
+    const figureBox = (await block.boundingBox())!
+    const textBox = (await text.boundingBox())!
+    const point = { x: textBox.x - figureBox.x, y: textBox.y - figureBox.y }
+    if (!baseline) baseline = point
+    expect(point.x, `${mode} keeps horizontal padding`).toBeCloseTo(baseline.x, 0)
+    expect(point.y, `${mode} keeps vertical padding`).toBeCloseTo(baseline.y, 0)
   }
 })
 
