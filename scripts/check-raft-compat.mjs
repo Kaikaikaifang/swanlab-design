@@ -129,6 +129,34 @@ function contrast(a, b) {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
 }
 
+/**
+ * `color-mix(in srgb, A p%, B)` as a CSS color string, mixed in both the gamma-encoded
+ * sRGB space the browser uses and in linear light; the caller takes the lower contrast of
+ * the two, so the assertion holds whichever way a renderer interpolates.
+ */
+function colorMix(value, resolve) {
+  const match = value.match(/^color-mix\(in srgb,\s*var\((--[\w-]+)\)\s*([\d.]+)%,\s*var\((--[\w-]+)\)\)$/)
+  assert.ok(match, `Cannot resolve ${value}`)
+  const [, fgVar, percent, bgVar] = match
+  const p = Number(percent) / 100
+  const fg = linearRgb(resolve(fgVar))
+  const bg = linearRgb(resolve(bgVar))
+  const encode = c => {
+    const v = clamp01(c) <= 0.0031308 ? clamp01(c) * 12.92 : 1.055 * clamp01(c) ** (1 / 2.4) - 0.055
+    return Math.round(v * 255)
+  }
+  const linear = fg.map((c, index) => c * p + bg[index] * (1 - p))
+  const gamma = fg.map((c, index) => encode(c) * p + encode(bg[index]) * (1 - p)).map(c => c / 255)
+  const gammaDecoded = gamma.map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return [linear, gammaDecoded].map(([r, g, b]) => `#${[r, g, b].map(encode).map(c => c.toString(16).padStart(2, '0')).join('')}`)
+}
+
+/** The lower contrast a color-mix value reaches against a background, over both interpolation spaces. */
+function contrastAny(value, background, resolve) {
+  if (value.startsWith('color-mix(')) return Math.min(...colorMix(value, resolve).map(color => contrast(color, background)))
+  return contrast(value, background)
+}
+
 const neutralAliases = {
   '--foreground': '--sl-text-default',
   '--foreground-muted': '--sl-text-muted',
@@ -219,7 +247,18 @@ for (const { name, modes } of STATES) {
   assert.ok(contrast(primary, 'oklch(0.1813 0.005 17.62)') >= 4.5, `${name}: primary sticker text contrast`)
   assert.ok(contrast(surfaceInset, foreground) >= 4.5, `${name}: menu/selected-row text contrast`)
   assert.ok(contrast(infoText, infoBg) >= 4.5, `${name}: information banner text contrast`)
-  contrastChecks += 5
+
+  // The HUD (raft-ui toast, tooltip): background and both text tiers must hold on the
+  // surface a real portal actually paints (review A: dark toast was 1:1).
+  assertAlias('--layer-hud', '--sl-chart-tooltip-bg')
+  assertAlias('--layer-hud-foreground', '--sl-chart-tooltip-text')
+  assertAlias('--foreground-on-hud', '--sl-chart-tooltip-text')
+  const hudBg = resolveToken('--sl-chart-tooltip-bg', modes)
+  const hudText = resolveToken('--sl-chart-tooltip-text', modes)
+  assert.ok(contrast(hudText, hudBg) >= 4.5, `${name}: HUD title contrast`)
+  const hudMuted = contrastAny(aliases['--foreground-on-hud-muted'], hudBg, token => resolveToken(token, modes))
+  assert.ok(hudMuted >= 4.5, `${name}: HUD description contrast (${hudMuted.toFixed(2)}:1)`)
+  contrastChecks += 7
 }
 
 console.log(`Raft compatibility OK — ${Object.keys(aliases).length} aliases, ${STATES.length} host states, ${contrastChecks} contrast checks; yellow only in ${Object.keys(yellowExceptions).join(', ')}.`)

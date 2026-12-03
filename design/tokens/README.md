@@ -54,7 +54,7 @@ The end of `theme-boring.css` contains the semantic alias layer for raft-ui 0.10
 
 - `pnpm tokens:check` fails when either CSS file differs from `tokens.json`, or the raft compatibility effective-value/contrast guard fails.
 - `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`, any color leaf is not RN-parseable, or a reference/shape assertion fails.
-- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation, then checks 64 text/interaction/status pairs across default light/dark and Boring light/dark.
+- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation, then checks 68 text/interaction/status pairs (64 at 4.5:1, 4 focus pairs at 3:1) across default light/dark and Boring light/dark.
 
 ## Contrast corrections
 
@@ -66,3 +66,5 @@ The deleted-status dark text was corrected without changing its muted semantic r
 All 68 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
 
 `color.chart.tooltip.text` is an independent `#fafaf9` token in every mode, rather than a reuse of `text.inverse`. Measured contrast is **16.74:1** on the default-dark tooltip background and **19.06:1** on the Boring Dark background.
+
+The raft-ui HUD (toast, tooltip) is that same surface: `--layer-hud` is `color.chart.tooltip.bg`, so its text aliases (`--layer-hud-foreground`, `--foreground-on-hud`) read `color.chart.tooltip.text`, and `--foreground-on-hud-muted` is a 70% mix of that text into the background (≥ 10:1 in every mode). Mapping the foreground to `text.inverse` instead made the dark toast 1:1 — inverse is dark in dark modes — while every static pair still passed, because no pair described the HUD. `check-raft-compat.mjs` now asserts both HUD tiers against the HUD surface in all five host states (35 contrast checks).

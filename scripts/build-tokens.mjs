@@ -308,8 +308,11 @@ function appendRaftCompatibility(lines) {
       '--foreground-disabled': 'var(--sl-text-disabled)',
       '--foreground-inverse': 'var(--sl-text-inverse)',
       '--foreground-link': 'var(--sl-semantic-info-text)',
-      '--foreground-on-hud': 'var(--sl-text-inverse)',
-      '--foreground-on-hud-muted': 'var(--sl-text-muted)',
+      // The HUD (toast, tooltip) is the chart-tooltip surface in every mode: a dark ink
+      // panel in light, a dark panel in dark. Its text is that surface's own text token,
+      // not text-inverse (which is dark on dark in dark modes: 1:1, review A P1).
+      '--foreground-on-hud': 'var(--sl-chart-tooltip-text)',
+      '--foreground-on-hud-muted': 'color-mix(in srgb, var(--sl-chart-tooltip-text) 70%, var(--sl-chart-tooltip-bg))',
       '--foreground-on-frame': 'var(--sl-text-default)',
       '--foreground-on-frame-muted': 'var(--sl-text-muted)',
       '--foreground-on-frame-active': 'var(--sl-text-inverse)',
@@ -320,7 +323,7 @@ function appendRaftCompatibility(lines) {
       '--layer-card': 'var(--sl-surface-default)',
       '--layer-popover': 'var(--sl-surface-overlay)',
       '--layer-hud': 'var(--sl-chart-tooltip-bg)',
-      '--layer-hud-foreground': 'var(--sl-text-inverse)',
+      '--layer-hud-foreground': 'var(--sl-chart-tooltip-text)',
       '--layer-code': 'var(--sl-surface-inset)',
       '--layer-frame': 'var(--sl-surface-raised)',
       '--layer-frame-active': 'var(--sl-accent-strong)',
