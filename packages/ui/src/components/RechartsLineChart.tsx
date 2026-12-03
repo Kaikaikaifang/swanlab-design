@@ -172,13 +172,18 @@ const AXIS_TICK = {
   fontFamily: 'var(--sl-font-sans)',
 }
 
-const TOOLTIP_STYLE = {
+const TOOLTIP_STYLE: React.CSSProperties = {
   backgroundColor: 'var(--sl-chart-tooltip-bg)',
   color: 'var(--sl-chart-tooltip-text)',
   border: '1px solid var(--sl-border-default)',
   borderRadius: 'var(--sl-radius-md)',
   fontFamily: 'var(--sl-font-mono)',
   fontSize: 'var(--sl-text-xs)',
+  // Leave the fixed 8px inset on both sides, and wrap long experiment / metric names
+  // instead of letting the tooltip exceed a narrow chart even with escape disabled.
+  maxWidth: 'calc(100% - 16px)',
+  whiteSpace: 'normal',
+  overflowWrap: 'break-word',
 }
 
 function formatTooltipValue(value: unknown): string {
