@@ -83,3 +83,30 @@ jobs:
 
       - name: Browser acceptance tests
         run: pnpm test:browser
+
+  visual:
+    name: Visual goldens
+    runs-on: ubuntu-latest
+    # Exact pixels require the same pinned Linux/Chromium image used for local updates.
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        run: npm install --global pnpm@11.0.8
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # updateSnapshots is "none": missing or changed baselines fail and leave actual/diff
+      # artifacts for review; CI never writes a new expected screenshot.
+      - name: Compare all showcase routes against checked-in goldens
+        run: pnpm test:visual:showcase
+
+      - name: Upload visual differences
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: showcase-visual-differences
+          path: test-results
+          if-no-files-found: ignore

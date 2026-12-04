@@ -12,7 +12,7 @@ export default defineConfig({
   },
   projects: [
     // apps/docs: the component gallery that carries the CI fixtures.
-    { name: 'gallery', testIgnore: /showcase\.spec/, use: { baseURL: 'http://127.0.0.1:4173/swanlab-design/' } },
+    { name: 'gallery', testIgnore: /showcase(?:\.visual)?\.spec/, use: { baseURL: 'http://127.0.0.1:4173/swanlab-design/' } },
     // apps/showcase: the design system site.
     { name: 'showcase', testMatch: /showcase\.spec/, use: { baseURL: 'http://127.0.0.1:4174/swanlab-design/' } },
   ],

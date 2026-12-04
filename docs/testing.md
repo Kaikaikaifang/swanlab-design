@@ -6,6 +6,8 @@
 pnpm test                    # Vitest + Testing Library behavior tests
 pnpm test:browser:install    # one-time Chromium install
 pnpm test:browser            # real-browser acceptance: apps/docs fixtures + apps/showcase site
+pnpm test:visual:showcase:docker               # compare full-route goldens in the pinned Linux image
+pnpm test:visual:showcase:docker -- --update-snapshots  # explicitly rewrite baselines after review
 pnpm -r build                # core / ui / docs / showcase production builds
 node scripts/showcase-metrics.mjs [--check]   # the showcase's "at a glance" numbers, from the scripts above
 pnpm tokens:check            # CSS drift + raft compatibility
@@ -13,7 +15,7 @@ pnpm tokens:check:rn         # RN drift + all-color parser guard
 pnpm tokens:contrast         # chart + semantic contrast
 ```
 
-CI runs all of these checks on Node.js 22 (minimum 22.22.2), including Playwright Chromium installation, the complete `pnpm -r build` and the showcase metrics freshness check.
+CI runs the core, token and behavior checks on Node.js 22 (minimum 22.22.2), including Playwright Chromium installation, the complete `pnpm -r build` and the showcase metrics freshness check. Exact visual comparisons run separately in the pinned Playwright Linux image used by the local Docker command.
 
 ## Test scope
 
@@ -22,7 +24,18 @@ CI runs all of these checks on Node.js 22 (minimum 22.22.2), including Playwrigh
 - **Browser acceptance**: controlled pagination, Tabs selection/focus, Boring/host light/dark/missing-theme states, 390px overflow and 44px pagination targets. Gallery page layer: `apps/docs` consumes `presetSwanLab()` through UnoCSS, and browser tests assert that the page surface, padding, section spacing and fonts come from the tokens in Boring and follow `data-theme=boring-dark` — the layer that stayed unstyled, and green, while only component-level styles were asserted. Chart data correctness: both tooltips of a synced pair assert step **and** value (loss step 4 → accuracy step 4 = 3, not row 4 = step 100), a missing step renders the explicit nearest-step note, and SVG path subpath counts prove continuous input stays one curve while a real gap breaks.
 - **Icons**: Lucide semantics, decorative SVG naming, currentColor and native button labels.
 - **Tokens**: chart-series contrast, text/interaction/status contrast, RN color parsing and raft compatibility effective values (including the inverse sticker ink under `[data-active]` and a checked SegmentedControl item, and the HUD's title and description tiers against the HUD surface in every host state — the pair a dark toast was 1:1 on while every static check was green).
-- **Showcase site** (`apps/showcase`): a Vitest content test resolves every `example` block to a composition, every link to a page, a heading or a file on disk (pages checkpoint B has not written are an explicit, shrinking list), and the numbers the home page states against `metrics.json`; `showcase-metrics.mjs --check` refuses a stale file. Playwright (`showcase` project, port 4174) covers the site-wide theme switch (both `data-theme` and the raft-ui class, persisted across reload), every sidebar route at 1280 and 390px without console errors or overflow, the example toolbar (Page inline; Light / Dark / Both in frames of their own with the theme on the frame's `<html>` — a light frame is white on a dark page and a dark frame `oklch(0.235 0 0)` on a light page, Both shows both, frames size to their content; the 375px phone frame; the code panel), component page anatomy (status, trade-off note, import line, do & don't) and the token / contrast tables.
+- **Showcase site** (`apps/showcase`): a Vitest content test resolves every `example` block to a composition, every link to a page, a heading or a file on disk, and the numbers the home page states against `metrics.json`; `showcase-metrics.mjs --check` refuses a stale file. Playwright (`showcase` project, port 4174) covers the site-wide theme switch, every sidebar route at 1280 and 390px without console errors or overflow, the example toolbar, component anatomy and token / contrast tables. Ordinary previews keep real theme frames; Raft artifacts use local ThemeScope divs. All four modes share one canvas position, warmed modules do not flash Skeletons, and artifact Phone is content-height rather than a blank fixed canvas. Component, chart and pattern behavior includes exact/missing-step sync, narrow tooltips, list search/page/error/retry and real Toast portals.
+
+## Visual goldens
+
+The visual project lives in `tests/browser/showcase.visual.spec.ts` and `playwright.visual.config.ts`. The reviewable core currently covers `/` (static shell + composed list) and `/charts/sync` (lazy Recharts), each at **desktop 1280×900 and phone 390×844, in both Boring light and dark**. These eight baselines are checked into `design/showcase-goldens/`. The source still contains a manifest for every Markdown route, section indexes, `/about/testing` and all ADRs; `SHOWCASE_VISUAL_ALL=1` expands it only after the minimal matrix is green in CI. Missing baselines always fail rather than being created implicitly.
+
+- Use the pinned `mcr.microsoft.com/playwright:v1.65.1-noble` **linux/amd64** image for both generation and comparison (Docker Desktop uses emulation on Apple Silicon). Host-browser screenshots and a different CPU architecture are not substitutes for this shared environment.
+- Fonts are local and awaited; data is fixed; full-page captures use CSS scale and disabled animation. Playwright retries until consecutive captures stabilize. No arbitrary sleep or relaxed pixel threshold is used: `threshold=0`, `maxDiffPixels=0`. Decorative Lucide paths use `shape-rendering: crispEdges` only during capture so rasterizer-specific anti-alias noise cannot hide a layout change; icon geometry, position and color still compare.
+- `pnpm test:visual:showcase:docker` compares only. `... -- --update-snapshots` intentionally rewrites expected images after review; CI uses `updateSnapshots="none"` and uploads `test-results` on failure.
+- Review the expected, actual and diff PNGs in `test-results/` before updating. A real product defect is a separate small PR, not a baseline rewrite.
+- These are default-route goldens, not interaction goldens: hover/focus, an open Toast, a collapsed Section, typed search and a dragged overlay remain behavior-test or explicit interaction-evidence responsibilities. RN devices and Tauri windows are also outside this Web matrix.
+
 
 Do not duplicate test assets for ordinary components that will be replaced by raft-ui. Migration smoke tests are enough there; investment goes to charts, Table data extensions and token contracts.
 
