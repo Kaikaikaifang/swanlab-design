@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { ChartNoAxesColumn, Search, type LucideIcon } from 'lucide-react'
 
 import styles from './EmptyState.module.css'
 
@@ -22,16 +23,16 @@ export interface EmptyStateProps {
 
 // ── Defaults per variant ───────────────────────────────────────────────────
 
-const DEFAULTS: Record<EmptyStateVariant, { title: string; description: string; icon: string }> = {
+const DEFAULTS: Record<EmptyStateVariant, { title: string; description: string; icon: LucideIcon }> = {
   'no-data': {
     title:       '暂无数据',
     description: '此指标暂无记录的数据点。',
-    icon:        '📊',
+    icon:        ChartNoAxesColumn,
   },
   'no-results': {
     title:       '没有匹配的结果',
     description: '尝试调整过滤条件以查看更多结果。',
-    icon:        '🔍',
+    icon:        Search,
   },
 }
 
@@ -46,10 +47,11 @@ export function EmptyState({
 }: EmptyStateProps) {
   const defaults = DEFAULTS[variant]
   const cls = [styles.root, className].filter(Boolean).join(' ')
+  const Icon = defaults.icon
 
   return (
     <div className={cls} role="status">
-      <span className={styles.icon} aria-hidden="true">{defaults.icon}</span>
+      <Icon aria-hidden="true" className={styles.icon} strokeWidth={1.5} />
       <p className={styles.title}>{title ?? defaults.title}</p>
       <p className={styles.description}>{description ?? defaults.description}</p>
       {action && <div className={styles.action}>{action}</div>}

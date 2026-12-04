@@ -11,8 +11,9 @@
 }
 
 .icon {
-  font-size: 2rem;
-  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  color: var(--sl-text-muted);
   opacity: 0.55;
   margin-bottom: 0.25rem;
 }

@@ -51,7 +51,7 @@ status-badge/error-context
 - 默认与 dot-only 都保留 `role="status"` 和对应的中文 `aria-label`；`showIcon={false}` 不会删掉名称。
 - 图标字符是装饰，`aria-hidden="true"`；读屏拿到的是状态名，不是 `▶`、`✕` 或 `⚠`。
 - Badge 非交互，不把它做成只有 8px 的点击目标；需要查看详情时让实验名或独立按钮承担动作。
-- **当前差距**：视觉图标仍是 `▶ ✓ ✕ ■ ◎ … ⊗ ⚠` 字符，不是 [Lucide 基线](/foundations/icons)，running 也还没有脉冲动画。图标迁移是独立修复卡，本页不把字符当成推荐画法。
+- 视觉图标已迁到 [Lucide 基线](/foundations/icons)：Play / Check / X / Square / Archive / Clock3 / Trash2 / TriangleAlert，全部装饰性、`currentColor`；移除图标或 dot-only 不会丢掉中文名称。running 的额外脉冲动画仍未添加，状态识别不依赖动画。
 
 ```do
 **传领域状态，把错误摘要放在旁边**：`<StatusBadge status={run.status} size="sm" />`，crashed / failed 同行给出原因与下一步。
