@@ -25,6 +25,8 @@ export default defineConfig({
         '--disable-gpu', '--force-color-profile=srgb',
         // Normalize CPU-specific Skia paths without enabling BeginFrame control.
         '--disable-skia-runtime-opts',
+        // Normalize text rasterization too: no LCD subpixels or font-position hinting.
+        '--disable-lcd-text', '--disable-font-subpixel-positioning', '--font-render-hinting=none',
       ],
     },
     baseURL: 'http://127.0.0.1:4174/swanlab-design/',
