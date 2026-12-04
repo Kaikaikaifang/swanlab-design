@@ -52,7 +52,7 @@ section/metrics
 
 - 分区名是 `<h2>`；折叠是原生按钮，名称在「折叠 / 展开」之间切换，并有 `aria-expanded`。
 - 添加按钮使用 Lucide Plus（`aria-hidden`、`currentColor`）和原生文字标签，是[图标基线](/foundations/icons)的参考用法。
-- 折叠 / 添加按钮的焦点环已统一为中性 `--sl-accent-strong`；coarse pointer 下折叠为 44×44px，添加按钮至少 44×44px，桌面紧凑尺寸不变。**剩余差距**：折叠 chevron 仍是字符 `▾`，将在后续图标小项里单独处理。
+- 折叠 chevron 已使用 Lucide ChevronDown，添加使用 Plus；两者都 `aria-hidden`、`currentColor`，中文按钮名称与旋转状态由外层按钮承担。焦点环为中性 `--sl-accent-strong`；coarse pointer 下折叠为 44×44px，添加按钮至少 44×44px，桌面紧凑尺寸不变。
 
 ```do
 **让 Section 管分区，让调用方管内容**：`columns={3}` 配同构卡片；添加、请求、错误与空态都由使用处明确组合。

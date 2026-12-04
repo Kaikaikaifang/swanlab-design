@@ -37,4 +37,14 @@ describe('Section icon and action semantics', () => {
     expect(screen.getByRole('button', { name: '折叠' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Chart')).toBeInTheDocument()
   })
+
+  it('uses a decorative Lucide ChevronDown instead of a character chevron', () => {
+    render(<Section title="Metrics" collapsible defaultCollapsed />)
+    const button = screen.getByRole('button', { name: '展开' })
+    const icon = button.querySelector('svg')
+    expect(icon).toHaveClass('lucide-chevron-down')
+    expect(icon).toHaveAttribute('aria-hidden', 'true')
+    expect(icon).toHaveAttribute('stroke', 'currentColor')
+    expect(button.textContent).not.toContain('▾')
+  })
 })
