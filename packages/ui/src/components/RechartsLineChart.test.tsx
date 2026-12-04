@@ -1,4 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { lttb } from '@swanlab/core'
 import type { MetricPoint, MetricSeries } from '@swanlab/core'
@@ -161,5 +162,64 @@ describe('step-based tooltip sync', () => {
     act(() => publishSyncedStep('experiment-dashboard', null))
     expect(loss.result.current).toBeNull()
     expect(accuracy.result.current).toBeNull()
+  })
+
+  it('reclaims the last listener, resets dynamic ids and survives repeated mounts', () => {
+    const first = renderHook(({ id }) => useSyncedStep(id), { initialProps: { id: 'dynamic-a' } })
+    const sibling = renderHook(() => useSyncedStep('dynamic-a'))
+    act(() => publishSyncedStep('dynamic-a', '4'))
+    expect(first.result.current).toBe(4)
+    expect(sibling.result.current).toBe(4)
+
+    // One unmount must not clear the sibling still using the group.
+    first.unmount()
+    expect(sibling.result.current).toBe(4)
+    sibling.unmount()
+    const remounted = renderHook(() => useSyncedStep('dynamic-a'))
+    expect(remounted.result.current).toBeNull()
+    remounted.unmount()
+
+    const dynamic = renderHook(({ id }) => useSyncedStep(id), { initialProps: { id: 'dynamic-a' } })
+    act(() => publishSyncedStep('dynamic-a', '3'))
+    dynamic.rerender({ id: 'dynamic-b' })
+    expect(dynamic.result.current).toBeNull()
+    dynamic.unmount()
+
+    // A fresh mount must not observe the step from the reclaimed id.
+    const again = renderHook(() => useSyncedStep('dynamic-a'))
+    expect(again.result.current).toBeNull()
+    again.unmount()
+  })
+
+  it('ignores a late publish after the last unmount instead of recreating a stale group', () => {
+    const chart = renderHook(() => useSyncedStep('late-callback'))
+    act(() => publishSyncedStep('late-callback', '2'))
+    expect(chart.result.current).toBe(2)
+    chart.unmount()
+
+    act(() => publishSyncedStep('late-callback', '5'))
+    const remounted = renderHook(() => useSyncedStep('late-callback'))
+    expect(remounted.result.current).toBeNull()
+    act(() => publishSyncedStep('late-callback', '7'))
+    expect(remounted.result.current).toBe(7)
+    remounted.unmount()
+  })
+
+  it('does not allocate or expose a stale group when SSR renders without subscribing', () => {
+    const id = 'server-render-without-subscription'
+    function Probe() {
+      const step = useSyncedStep(id)
+      return <span>{step === null ? 'empty' : step}</span>
+    }
+
+    expect(renderToString(<Probe />)).toContain('empty')
+    // No subscription follows SSR. A late publish must not create a value that the
+    // first client mount could then read.
+    act(() => publishSyncedStep(id, '4'))
+    const mounted = renderHook(() => useSyncedStep(id))
+    expect(mounted.result.current).toBeNull()
+    act(() => publishSyncedStep(id, '5'))
+    expect(mounted.result.current).toBe(5)
+    mounted.unmount()
   })
 })
