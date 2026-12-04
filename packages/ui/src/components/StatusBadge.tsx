@@ -1,4 +1,8 @@
 import * as React from 'react'
+import {
+  Archive, Check, Clock3, Play, Square, Trash2, TriangleAlert, X,
+  type LucideIcon,
+} from 'lucide-react'
 import type { ExperimentStatus } from '@swanlab/core'
 
 import styles from './StatusBadge.module.css'
@@ -20,15 +24,15 @@ export interface StatusBadgeProps {
 
 // ── Status config ──────────────────────────────────────────────────────────
 
-const STATUS_CONFIG: Record<ExperimentStatus, { label: string; icon: string }> = {
-  running:  { label: '运行中', icon: '▶' },
-  finished: { label: '已完成', icon: '✓' },
-  crashed:  { label: '已崩溃', icon: '✕' },
-  stopped:  { label: '已停止', icon: '■' },
-  archived: { label: '已归档', icon: '◎' },
-  pending:  { label: '等待中', icon: '…' },
-  deleted:  { label: '已删除', icon: '⊗' },
-  failed:   { label: '已失败', icon: '⚠' },
+const STATUS_CONFIG: Record<ExperimentStatus, { label: string; icon: LucideIcon }> = {
+  running:  { label: '运行中', icon: Play },
+  finished: { label: '已完成', icon: Check },
+  crashed:  { label: '已崩溃', icon: X },
+  stopped:  { label: '已停止', icon: Square },
+  archived: { label: '已归档', icon: Archive },
+  pending:  { label: '等待中', icon: Clock3 },
+  deleted:  { label: '已删除', icon: Trash2 },
+  failed:   { label: '已失败', icon: TriangleAlert },
 }
 
 // ── Component ──────────────────────────────────────────────────────────────
@@ -55,11 +59,10 @@ export function StatusBadge({
     )
   }
 
+  const Icon = cfg.icon
   return (
     <span className={cls} role="status" aria-label={cfg.label}>
-      {showIcon && (
-        <span aria-hidden="true" className={styles.icon}>{cfg.icon}</span>
-      )}
+      {showIcon && <Icon aria-hidden="true" className={styles.icon} />}
       {cfg.label}
     </span>
   )

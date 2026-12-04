@@ -503,7 +503,7 @@
     ]
   },
   "tests": {
-    "unit": 29,
+    "unit": 41,
     "browser": 40
   }
 }

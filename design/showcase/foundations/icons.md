@@ -35,7 +35,7 @@ import { Plus } from 'lucide-react'
 
 ## 现状（如实）
 
-`Section` 的「添加」按钮已经按这条基线实现（Lucide、`aria-hidden`、`currentColor`、原生文字标签）。`StatusBadge` 与 `EmptyState` 的图标目前仍是字符 / emoji 占位（`▶ ✓ ✕ …`、`📊 🔍`），待迁到 Lucide；它们在组件页上会被标出来，不被当成范本。
+`Section` 的「添加」按钮、`StatusBadge` 的八种状态与 `EmptyState` 的 no-data / no-results 都按这条基线使用 Lucide、`aria-hidden`、`currentColor` 和独立文本名称；字符 / emoji 占位已移除。组件页会列出各自的语义映射。
 
 ## 跨端
 

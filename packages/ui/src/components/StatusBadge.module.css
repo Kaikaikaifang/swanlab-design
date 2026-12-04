@@ -12,9 +12,9 @@
 }
 
 .icon {
-  font-size: 0.65em;
-  line-height: 1;
-  display: inline-flex;
+  width: 1em;
+  height: 1em;
+  flex: none;
 }
 
 /* ── Status variants ── */

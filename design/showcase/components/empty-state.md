@@ -43,7 +43,7 @@ empty-state/variants
 
 ## 无障碍与图标现状
 
-外层是 `role="status"`，标题和说明都是文本；动作使用原生按钮或链接。图标是装饰，`aria-hidden="true"`。**当前 📊 / 🔍 仍是 emoji 占位，不是 [Lucide 基线](/foundations/icons) 的完成态**，图标迁移另开卡处理。
+外层是 `role="status"`，标题和说明都是文本；动作使用原生按钮或链接。no-data 使用 Lucide ChartNoAxesColumn，no-results 使用 Search，图标装饰性隐藏、`currentColor` 并继承 muted 文本色，符合[图标基线](/foundations/icons)。
 
 ```do
 **让空态贴近原因与动作**：搜索无结果时保留查询，并用「清除搜索」返回第 1 页。
