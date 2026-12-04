@@ -45,3 +45,10 @@
   gap: 0.5rem;
   width: 100%;
 }
+
+/* Keep this after the base animation declaration so the preference wins. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}

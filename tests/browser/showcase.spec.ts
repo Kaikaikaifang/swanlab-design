@@ -482,6 +482,31 @@ test('the 296px tooltip example stays inside its chart at the right edge', async
   expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(chartBox.x + chartBox.width + 1)
 })
 
+test.describe('reduced-motion preferences', () => {
+  test.use({ reducedMotion: 'reduce' })
+
+  test('Skeleton and every spinner stop animating without losing their status text', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/#/components/skeleton')
+    expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true)
+    await expect(page.locator('[aria-busy="true"][aria-label="正在加载实验详情"]')).toBeVisible()
+    await expect(page.locator('figure span[aria-hidden="true"]').first()).toHaveCSS('animation-name', 'none')
+
+    await page.goto('/#/components/spinner')
+    await expect(page.getByRole('status', { name: '正在保存指标' })).toHaveCSS('animation-name', 'none')
+    await expect(page.getByRole('status', { name: '正在加载图表' })).toHaveCSS('animation-name', 'none')
+    await expect(page.getByRole('status', { name: '正在同步实验' })).toHaveCSS('animation-name', 'none')
+
+    // The small spinners embedded in Button and ChartPanel follow the same preference.
+    await page.goto('/#/components/button')
+    const loadingButton = page.getByRole('button', { name: '正在保存' })
+    await expect(loadingButton).toBeVisible()
+    await expect(loadingButton.locator('span[aria-hidden="true"]')).toHaveCSS('animation-name', 'none')
+    await page.goto('/#/components/chart-panel')
+    await expect(page.locator('[aria-live="polite"][aria-label="加载中"] span[aria-hidden="true"]')).toHaveCSS('animation-name', 'none')
+  })
+})
+
 /** WCAG contrast of two color strings, rasterized through canvas to handle oklch / color-mix. */
 const CONTRAST = `(a, b) => {
   const lin = c => c.match(/[\\d.]+/g).map(Number).slice(0, 3).map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4 })

@@ -39,9 +39,9 @@ Skeleton 自身是装饰：`aria-hidden="true"`。`SkeletonGroup` 同样隐藏�
 
 加载、空数据和错误是互斥的当前请求状态：请求失败就结束骨架并进入错误区域，不能永远 shimmer。
 
-## 动画现状
+## 减少动画
 
-当前 shimmer 为 1.4s 无限动画，**尚未提供 `prefers-reduced-motion` 停止规则**。这是明确的可访问性硬化项；在此之前不要把 Skeleton 当成必须观看的进度反馈，真正的状态仍由文本与 `aria-busy` 表达。
+在 `prefers-reduced-motion: reduce` 下 shimmer 的 `animation` 为 `none`，静态几何仍保留；真正的状态继续由文本与 `aria-busy` 表达。这条媒体规则位于基础动画声明之后，浏览器验收会读取 computed `animation-name`，而不是只看源码里有没有媒体查询。
 
 ```do
 **按最终结构占位**：列表用行、文本用行组、图表用矩形；父级同时维护 `aria-busy` 与加载名称。

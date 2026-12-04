@@ -38,7 +38,7 @@ spinner/sizes
 - `role="status" + aria-label` 让读屏知道等待存在；可见文字与 label 应说「正在保存指标」而不是只有「请稍候」。
 - 完成、失败和取消都要结束 Spinner，并给出对应文本；它本身不会发请求或管理状态。
 - 按钮需要保留宽度与可访问名称，不能只留下旋转图标；普通新按钮的忙碌语义直接使用 raft-ui Button。
-- 当前 0.6s 无限旋转**尚未接入 `prefers-reduced-motion`**，与 Skeleton 同属动画硬化项。
+- `prefers-reduced-motion: reduce` 下旋转停止（`animation: none`），但 `role="status"`、动作 label 与可见文字保留。Button / ChartPanel 内嵌的小 spinner 也遵守同一偏好。
 
 ```do
 **局部、短时、带动作名称**：`<Spinner size="sm" label="正在保存指标" />`，旁边保留可读状态。
