@@ -28,7 +28,7 @@ button/compare
 | 尺寸 | sm 28px、md 36px、lg 44px | md 32–34px、lg（触屏 44px）、xl（仅注册 / 登录表单）、三档图标尺寸 |
 | 链接按钮 | 无（是 `<button>`） | `render={<a href />}` |
 | 忙碌态 | 原生 `disabled`，焦点丢失 | `aria-disabled`，保持焦点与宽度，`loadingLabel` 命名 |
-| 焦点环 | `--sl-brand-500`（黄） | 中性，来自 raft-ui 的 focus 规则 |
+| 焦点环 | `--sl-accent-strong`（中性） | 中性，来自 raft-ui 的 focus 规则 |
 
 ## 何时用
 
@@ -57,7 +57,7 @@ button/compare
 
 - 文字按钮的名字来自可见文字；`icon` 槽是装饰（`aria-hidden`），纯图标按钮要自己传 `aria-label`。
 - `loading` 目前是原生 `disabled`：聚焦中的按钮会丢焦点。这是与 raft-ui 的实质差距之一，迁移时由 raft-ui 的 `aria-disabled` 忙碌态解决。
-- 焦点环用的是 `--sl-brand-500`（黄色），与 Tabs 的中性焦点环（`--sl-accent-strong`）不一致；已记为待修，不在本页范围。
+- 焦点环已统一为中性 `--sl-accent-strong`。在 coarse pointer（触屏）上，所有尺寸都保留至少 44×44px 的命中区；桌面 sm/md/lg 尺寸不变。
 
 ```do
 **新代码用 raft-ui Button**：`<Button variant="default" size="md">`；链接用 `render={<a href />}`。
