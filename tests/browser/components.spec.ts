@@ -307,6 +307,35 @@ test('Section uses a decorative Lucide icon with currentColor and a native text 
 
 const galleryRoot = (page: Page) => page.locator('#root > div[data-theme]')
 
+test('Button and Section header use neutral focus rings and keep compact desktop targets', async ({ page }) => {
+  const primary = page.getByRole('button', { name: 'Primary' })
+  await primary.evaluate(node => node.focus({ preventScroll: true }))
+  expect(await primary.evaluate(node => getComputedStyle(node).outlineColor)).toBe('oklch(0.14 0 0)')
+
+  const add = page.getByRole('button', { name: '添加' })
+  const collapse = page.getByRole('button', { name: '折叠' })
+  await add.evaluate(node => node.focus({ preventScroll: true }))
+  expect(await add.evaluate(node => getComputedStyle(node).outlineColor)).toBe('oklch(0.14 0 0)')
+  await collapse.evaluate(node => node.focus({ preventScroll: true }))
+  expect(await collapse.evaluate(node => getComputedStyle(node).outlineColor)).toBe('oklch(0.14 0 0)')
+  expect(Math.round((await collapse.boundingBox())!.height)).toBe(20)
+})
+
+test.describe('coarse pointer targets', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('Button and Section header actions are 44px without horizontal overflow', async ({ page }) => {
+    for (const name of ['Primary', '添加', '折叠']) {
+      const control = page.getByRole('button', { name })
+      await expect(control).toBeVisible()
+      const box = (await control.boundingBox())!
+      expect(box.width, `${name} width`).toBeGreaterThanOrEqual(44)
+      expect(box.height, `${name} height`).toBeGreaterThanOrEqual(44)
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+})
+
 test('gallery page layer carries the token surface, spacing and fonts', async ({ page }) => {
   const root = galleryRoot(page)
   // Before apps/docs wired presetSwanLab() these utilities were inert: no padding, no page

@@ -60,7 +60,7 @@
 }
 
 .collapseBtn:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
+  outline: 2px solid var(--sl-accent-strong);
   outline-offset: 2px;
 }
 
@@ -106,7 +106,7 @@
 }
 
 .addBtn:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
+  outline: 2px solid var(--sl-accent-strong);
   outline-offset: 2px;
 }
 
@@ -127,6 +127,19 @@
   .cols3,
   .cols4 {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Touch target growth does not alter the compact desktop header. */
+@media (pointer: coarse) {
+  .collapseBtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .addBtn {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 

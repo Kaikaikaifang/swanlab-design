@@ -215,7 +215,7 @@ export default function App() {
           </div>
         </div>
         <div id="section-fixture">
-          <Section title="指标分区" columns={3} onAdd={() => {}}>
+          <Section title="指标分区" columns={3} collapsible onAdd={() => {}}>
             <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>loss</div>
             <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>accuracy</div>
             <div className="section-card" style={{ border: '1px solid var(--sl-border-default)', padding: 'var(--sl-space-3)' }}>f1</div>

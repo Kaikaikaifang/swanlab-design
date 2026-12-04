@@ -13,7 +13,7 @@
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--sl-brand-500);
+  outline: 2px solid var(--sl-accent-strong);
   outline-offset: 2px;
 }
 
@@ -84,6 +84,14 @@
   padding: 0 1.5rem;
   font-size: 1rem;
   line-height: 1.5;
+}
+
+/* Coarse pointers keep the desktop size tokens, but every action gets a 44px target. */
+@media (pointer: coarse) {
+  .btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* ── Loading spinner ── */
