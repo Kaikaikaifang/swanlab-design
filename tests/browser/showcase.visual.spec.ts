@@ -26,9 +26,11 @@ function routeManifest(): string[] {
   return [...new Set(routes)]
 }
 
-// Land the reviewable, stable core first. Full manifest expansion is opt-in only after
-// the same minimal matrix is green in CI; missing baselines still fail, never auto-update.
-const routes = process.env.SHOWCASE_VISUAL_ALL ? routeManifest() : ['/', '/charts/sync']
+// Grow in small reviewed groups from the stable core. Full manifest expansion is opt-in;
+// missing baselines still fail, never auto-update.
+const routes = process.env.SHOWCASE_VISUAL_ALL
+  ? routeManifest()
+  : ['/', '/charts/sync', '/components/status-badge', '/components/section', '/components/empty-state']
 const targets = [
   { kind: 'desktop', mode: 'light', width: 1280, height: 900 },
   { kind: 'desktop', mode: 'dark', width: 1280, height: 900 },
@@ -58,6 +60,9 @@ async function settle(page: Page, route: string) {
     await expect(page.getByText('exp-01-resnet')).toBeVisible()
     await expect(page.locator('section[aria-busy="true"]')).toHaveCount(0)
   }
+  // Default goldens are neutral: no pointer hover or keyboard focus left by the theme switch.
+  await page.mouse.move(0, 0)
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur() })
   // Hash navigation and responsive charts can settle after route load. toHaveScreenshot
   // itself takes repeated captures until stable; no arbitrary timeout is used here.
 }
