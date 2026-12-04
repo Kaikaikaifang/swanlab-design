@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 
 import styles from './Section.module.css'
 
@@ -51,7 +51,7 @@ export function Section({
               aria-expanded={!collapsed}
               aria-label={collapsed ? '展开' : '折叠'}
             >
-              <span className={styles.chevron} aria-hidden="true">▾</span>
+              <ChevronDown className={styles.chevron} aria-hidden="true" size={14} strokeWidth={2} />
             </button>
           )}
           <h2 className={styles.title}>{title}</h2>

@@ -66,8 +66,7 @@
 
 .chevron {
   display: inline-block;
-  font-size: 0.875rem;
-  line-height: 1;
+  flex: none;
   transition: transform 200ms ease;
   transform: rotate(0deg);
 }
