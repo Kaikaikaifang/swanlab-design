@@ -10,7 +10,7 @@ interface SyncGroup {
 
 // Synchronized charts are sibling components, so a React context cannot carry the
 // hovered step from the chart under the pointer to the charts it drives. The store
-// is keyed by the product-level syncId and holds one number per group.
+// is keyed by product-level syncId and only retains groups with a mounted listener.
 const groups = new Map<string, SyncGroup>()
 
 function groupOf(syncId: string): SyncGroup {
@@ -32,7 +32,9 @@ function readStep(activeLabel: unknown): number | null {
 export function publishSyncedStep(syncId: string | undefined, activeLabel: unknown): void {
   if (!syncId) return
   const step = readStep(activeLabel)
-  const group = groupOf(syncId)
+  const group = groups.get(syncId)
+  // A late Recharts callback after the last unmount must not recreate a stale group.
+  if (!group) return
   if (group.step === step) return
   group.step = step
   group.listeners.forEach(listener => listener())
@@ -46,8 +48,11 @@ export function useSyncedStep(syncId?: string): number | null {
     group.listeners.add(listener)
     return () => {
       group.listeners.delete(listener)
+      if (group.listeners.size === 0 && groups.get(syncId) === group) groups.delete(syncId)
     }
   }, [syncId])
-  const getSnapshot = React.useCallback(() => (syncId ? groupOf(syncId).step : null), [syncId])
+  // Reads (including SSR's getServerSnapshot) must not allocate: only a real
+  // subscription retains a group; a render-only component never leaves one behind.
+  const getSnapshot = React.useCallback(() => (syncId ? (groups.get(syncId)?.step ?? null) : null), [syncId])
   return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
 }
