@@ -36,3 +36,10 @@
   border-color: var(--sl-border-default);
   border-top-color: transparent;
 }
+
+/* Keep this after the base animation declaration so the preference wins. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}
