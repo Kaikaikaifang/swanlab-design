@@ -482,6 +482,33 @@ test('the 296px tooltip example stays inside its chart at the right edge', async
   expect(tooltipBox.x + tooltipBox.width).toBeLessThanOrEqual(chartBox.x + chartBox.width + 1)
 })
 
+test('LineChart exposes each run and last valid step/value through the Chromium accessibility tree', async ({ page }) => {
+  await page.goto('/#/components/line-chart')
+  const example = page.getByTestId('line-chart-a11y-summary')
+  await expect(example).toBeVisible()
+  const chart = example.locator('svg')
+  await expect(chart).toBeVisible()
+  // ariaSnapshot intentionally omits `description`; inspect Chromium's AX node directly.
+  const session = await page.context().newCDPSession(page)
+  const { root } = await session.send('DOM.getDocument', { depth: 0 })
+  const { nodeId } = await session.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: '[data-testid="line-chart-a11y-summary"] svg',
+  })
+  const { node } = await session.send('DOM.describeNode', { nodeId })
+  const { nodes } = await session.send('Accessibility.getPartialAXTree', {
+    backendNodeId: node.backendNodeId,
+    fetchRelatives: false,
+  })
+  await session.detach()
+  const description = nodes.map(item => item.description?.value ?? '').join('\n')
+  expect(description).toContain('resnet50-baseline · train/loss：最后有效 step 8，值 0')
+  expect(description).toContain('vit-b16-distill · train/accuracy：最后有效 step 5，值 0.92')
+  expect(description).toContain('scale-100 · train/loss：最后有效 step 3，值 100')
+  expect(description).toContain('scale-120 · train/accuracy：最后有效 step 6，值 120')
+  expect(description).toContain('empty-run · train/loss：无有效数据点')
+})
+
 test.describe('reduced-motion preferences', () => {
   test.use({ reducedMotion: 'reduce' })
 

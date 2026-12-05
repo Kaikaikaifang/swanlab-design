@@ -47,6 +47,16 @@ function buildPath(points: MetricPoint[], xScale: (v: number) => number, yScale:
     .join(' ')
 }
 
+/** Last raw valid measurement, by greatest step (not by the sampled renderer budget). */
+function lastValidPoint(points: MetricPoint[]): MetricPoint | null {
+  let latest: MetricPoint | null = null
+  for (const point of points) {
+    if (!Number.isFinite(point.step) || !Number.isFinite(point.value)) continue
+    if (!latest || point.step >= latest.step) latest = point
+  }
+  return latest
+}
+
 function niceTickCount(range: number, pixels: number): number {
   const density = Math.max(3, Math.floor(pixels / 50))
   return Math.min(density, 6)
@@ -81,6 +91,7 @@ export function LineChart({
   className = '',
 }: LineChartProps) {
   const svgRef  = React.useRef<SVGSVGElement>(null)
+  const summaryId = `line-chart-summary-${React.useId()}`
   const [width, setWidth] = React.useState(400)
 
   // Measure container width
@@ -146,6 +157,7 @@ export function LineChart({
         height={height}
         viewBox={`0 0 ${width} ${height}`}
         aria-label="折线图"
+        aria-describedby={summaryId}
         role="img"
       >
         <g transform={`translate(${PAD.left},${PAD.top})`}>
@@ -199,7 +211,7 @@ export function LineChart({
             const d        = buildPath(sampled, xScale, yScale)
             return (
               <path
-                key={s.key}
+                key={`${s.experimentId}:${s.key}`}
                 d={d}
                 fill="none"
                 stroke={SERIES_COLORS[colorIdx]}
@@ -212,12 +224,29 @@ export function LineChart({
         </g>
       </svg>
 
+      <div id={summaryId} data-slot="line-chart-summary" className={styles.srOnly}>
+        {series.length === 0 ? '无曲线数据' : (
+          <ul>
+            {series.map(s => {
+              const last = lastValidPoint(s.points)
+              return (
+                <li key={`${s.experimentId}:${s.key}`}>
+                  {s.experimentName} · {s.key}：{last
+                    ? `最后有效 step ${last.step}，值 ${String(last.value)}`
+                    : '无有效数据点'}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </div>
+
       {showLegend && series.length > 0 && (
         <div className={styles.legend}>
           {series.map((s, i) => {
             const colorIdx = seriesColorIndex(i)
             return (
-              <span key={s.key} className={styles.legendItem}>
+              <span key={`${s.experimentId}:${s.key}`} className={styles.legendItem}>
                 <span
                   className={styles.legendDot}
                   style={{ backgroundColor: SERIES_COLORS[colorIdx] }}
