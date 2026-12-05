@@ -14,6 +14,16 @@ import: import { LineChart } from "@swanlab/ui";
 line-chart-recharts/interactive
 ```
 
+## 无障碍摘要
+
+与默认 SVG 共用 `ChartA11ySummary`：原始点的最大有效 step、`String(value)`、0 / 空 / 非有限值和整数量级都使用同一契约；`aria-describedby` 直接关联 Recharts 的 accessibility layer，而不是另写一套摘要。
+
+```example
+line-chart-recharts/accessibility-summary
+```
+
+这个例子复用 SVG 的末步 / 0 / 100 / 120 数据，并加入 500 与全非有限值。验收用 CDP `Accessibility.getPartialAXTree` 读取真实 Recharts AX description；Chromium AX 不等于真机读屏。
+
 ## 何时显式开启
 
 | 情况 | 用 |

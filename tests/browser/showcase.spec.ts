@@ -509,6 +509,34 @@ test('LineChart exposes each run and last valid step/value through the Chromium 
   expect(description).toContain('empty-run · train/loss：无有效数据点')
 })
 
+test('Recharts shares the raw per-run summary through its actual accessibility layer', async ({ page }) => {
+  await page.goto('/#/components/line-chart-recharts')
+  const example = page.getByTestId('recharts-a11y-summary')
+  await expect(example).toBeVisible()
+  const chart = example.locator('svg[role="application"]')
+  await expect(chart).toBeVisible()
+  const session = await page.context().newCDPSession(page)
+  const { root } = await session.send('DOM.getDocument', { depth: 0 })
+  const { nodeId } = await session.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: '[data-testid="recharts-a11y-summary"] svg[role="application"]',
+  })
+  const { node } = await session.send('DOM.describeNode', { nodeId })
+  const { nodes } = await session.send('Accessibility.getPartialAXTree', {
+    backendNodeId: node.backendNodeId,
+    fetchRelatives: false,
+  })
+  await session.detach()
+  const description = nodes.map(item => item.description?.value ?? '').join('\n')
+  expect(description).toContain('resnet50-baseline · train/loss：最后有效 step 8，值 0')
+  expect(description).toContain('vit-b16-distill · train/accuracy：最后有效 step 5，值 0.92')
+  expect(description).toContain('scale-100 · train/loss：最后有效 step 3，值 100')
+  expect(description).toContain('scale-120 · train/accuracy：最后有效 step 6，值 120')
+  expect(description).toContain('scale-500 · train/loss：最后有效 step 9，值 500')
+  expect(description).toContain('empty-run · train/loss：无有效数据点')
+  expect(description).toContain('invalid-run · train/accuracy：无有效数据点')
+})
+
 test('metric formatting preserves SVG and Recharts tick and tooltip magnitude', async ({ page }) => {
   await page.goto('/#/components/line-chart')
   const svg = page.getByTestId('metric-format-svg').locator('svg')
