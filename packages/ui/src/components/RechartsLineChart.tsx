@@ -15,6 +15,7 @@ import { formatMetricValue, lttb, seriesColorIndex } from '@swanlab/core'
 import type { MetricPoint, MetricSeries } from '@swanlab/core'
 
 import { publishSyncedStep, useSyncedStep } from './chartSync'
+import { ChartA11ySummary } from './ChartA11ySummary'
 import type { LineChartProps } from './LineChart'
 import styles from './LineChart.module.css'
 
@@ -215,9 +216,11 @@ export default function RechartsLineChart({
     }
   }, [syncId])
   const cls = [styles.root, className].filter(Boolean).join(' ')
+  const summaryId = `line-chart-summary-${React.useId()}`
 
   return (
     <div className={cls}>
+      <ChartA11ySummary id={summaryId} series={series} />
       <ResponsiveContainer width="100%" height={height} minWidth={1} minHeight={1}>
         <RechartsRoot
           data={rows}
@@ -227,6 +230,7 @@ export default function RechartsLineChart({
           onMouseLeave={() => publishSyncedStep(syncId, null)}
           accessibilityLayer
           aria-label="折线图"
+          aria-describedby={summaryId}
           margin={{ top: 8, right: 12, bottom: 8, left: 8 }}
         >
           {showGrid && <CartesianGrid stroke="var(--sl-border-subtle)" vertical={false} />}

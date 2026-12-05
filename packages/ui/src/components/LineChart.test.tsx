@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { MetricSeries } from '@swanlab/core'
 
 import { LineChart } from './LineChart'
+import { ChartA11ySummary } from './ChartA11ySummary'
 
 function makeSeries(count: number, key = 'loss'): MetricSeries {
   return {
@@ -91,5 +92,17 @@ describe('LineChart data and accessibility contract', () => {
     expect(summary).toHaveTextContent('empty-run · train/empty：无有效数据点')
     expect(summary).toHaveTextContent('scale-100 · train/loss：最后有效 step 3，值 100')
     expect(summary).toHaveTextContent('scale-120 · train/accuracy：最后有效 step 6，值 120')
+  })
+
+  it('shares the summary helper across renderers without losing 100/500 or non-finite semantics', () => {
+    render(<ChartA11ySummary id="shared-chart-summary" series={[
+      { key: 'train/loss', experimentId: 'run-100', experimentName: 'scale-100', points: [{ step: 3, value: 100 }] },
+      { key: 'train/loss', experimentId: 'run-500', experimentName: 'scale-500', points: [{ step: 9, value: 500 }] },
+      { key: 'train/accuracy', experimentId: 'run-invalid', experimentName: 'invalid-run', points: [{ step: Number.NaN, value: Number.NaN }] },
+    ]} />)
+    const summary = document.getElementById('shared-chart-summary')
+    expect(summary).toHaveTextContent('scale-100 · train/loss：最后有效 step 3，值 100')
+    expect(summary).toHaveTextContent('scale-500 · train/loss：最后有效 step 9，值 500')
+    expect(summary).toHaveTextContent('invalid-run · train/accuracy：无有效数据点')
   })
 })

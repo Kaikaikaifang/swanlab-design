@@ -4,6 +4,7 @@ import type { MetricSeries, MetricPoint } from '@swanlab/core'
 import { formatMetricValue, seriesColorIndex, lttb } from '@swanlab/core'
 
 import styles from './LineChart.module.css'
+import { ChartA11ySummary } from './ChartA11ySummary'
 
 const RechartsLineChart = React.lazy(() => import('./RechartsLineChart'))
 
@@ -45,16 +46,6 @@ function buildPath(points: MetricPoint[], xScale: (v: number) => number, yScale:
   return points
     .map((p, i) => `${i === 0 ? 'M' : 'L'}${xScale(p.step).toFixed(2)},${yScale(p.value).toFixed(2)}`)
     .join(' ')
-}
-
-/** Last raw valid measurement, by greatest step (not by the sampled renderer budget). */
-function lastValidPoint(points: MetricPoint[]): MetricPoint | null {
-  let latest: MetricPoint | null = null
-  for (const point of points) {
-    if (!Number.isFinite(point.step) || !Number.isFinite(point.value)) continue
-    if (!latest || point.step >= latest.step) latest = point
-  }
-  return latest
 }
 
 function niceTickCount(range: number, pixels: number): number {
@@ -224,22 +215,7 @@ export function LineChart({
         </g>
       </svg>
 
-      <div id={summaryId} data-slot="line-chart-summary" className={styles.srOnly}>
-        {series.length === 0 ? '无曲线数据' : (
-          <ul>
-            {series.map(s => {
-              const last = lastValidPoint(s.points)
-              return (
-                <li key={`${s.experimentId}:${s.key}`}>
-                  {s.experimentName} · {s.key}：{last
-                    ? `最后有效 step ${last.step}，值 ${String(last.value)}`
-                    : '无有效数据点'}
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
+      <ChartA11ySummary id={summaryId} series={series} />
 
       {showLegend && series.length > 0 && (
         <div className={styles.legend}>

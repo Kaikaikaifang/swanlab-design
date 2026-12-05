@@ -222,4 +222,5 @@ describe('step-based tooltip sync', () => {
     expect(mounted.result.current).toBe(5)
     mounted.unmount()
   })
+
 })
