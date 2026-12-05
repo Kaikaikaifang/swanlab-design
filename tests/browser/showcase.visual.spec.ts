@@ -56,6 +56,11 @@ async function settle(page: Page, route: string) {
   // Wait for the actual content, not for a screenshot of the loading fallback.
   await expect(page.locator('figure [data-slot="skeleton"]')).toHaveCount(0)
   await expect(page.getByText('加载图表…', { exact: true })).toHaveCount(0)
+  // Let any running CSS transition finish naturally before capture. Infinite CSS
+  // animations are excluded; Playwright disables those during the screenshot itself.
+  await expect.poll(() => page.evaluate(() => document.getAnimations().filter(animation =>
+    'transitionProperty' in animation && animation.playState === 'running',
+  ).length)).toBe(0)
   if (route === '/patterns/experiment-list') {
     await expect(page.getByText('exp-01-resnet')).toBeVisible()
     await expect(page.locator('section[aria-busy="true"]')).toHaveCount(0)

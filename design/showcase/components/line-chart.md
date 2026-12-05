@@ -62,7 +62,13 @@ line-chart/in-panel
 
 ## 无障碍
 
-SVG 是 `role="img"`、`aria-label="折线图"`；它不提供数据表替代，数值通过 tooltip（Recharts 渲染器）或旁边的文字给出。
+SVG 是 `role="img"`、`aria-label="折线图"`，并通过 `aria-describedby` 连接视觉隐藏的逐系列摘要。每条曲线从**原始数据**读出实验 / run、指标 key、最大的有效 step 和 value；0 是有效值，空序列或全非有限值明确说「无有效数据点」。摘要不受采样预算影响。
+
+```example
+line-chart/accessibility-summary
+```
+
+这个例子有两条末步不同的曲线、真实 0 值、100 / 120 整数量级和一个空序列。数值直接保留原始有限值，不做精度或尾零压缩。验收看 Chromium 无障碍树能否回答「哪个 run 在哪一步得到多少 loss」；这不等于真机读屏已经验证，也不提供完整数据表替代。
 
 ```do
 **每系列 ≤ 1,500 点、预算 300**：`<LineChart series={runs.map(toSeries)} />`，颜色由顺序决定。

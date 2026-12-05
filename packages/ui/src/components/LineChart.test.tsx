@@ -32,6 +32,7 @@ describe('LineChart data and accessibility contract', () => {
   it('handles empty and single-point series without NaN geometry', () => {
     const empty = render(<LineChart series={[]} />)
     expect(paths(empty.container)).toHaveLength(0)
+    expect(empty.getByText('无曲线数据')).toBeInTheDocument()
     empty.unmount()
 
     const single = render(<LineChart series={[makeSeries(1)]} />)
@@ -53,5 +54,42 @@ describe('LineChart data and accessibility contract', () => {
   it('accepts the confirmed 1,500-point upper bound without changing the data API', () => {
     const { container } = render(<LineChart series={[makeSeries(1500)]} maxPoints={1500} />)
     expect(paths(container)[0].getAttribute('d')?.match(/[ML]/g)).toHaveLength(1500)
+  })
+
+  it('links the SVG to raw last-valid step/value summaries, including zero and empty series', () => {
+    const input: MetricSeries[] = [
+      {
+        key: 'train/loss', experimentId: 'run-loss', experimentName: 'resnet50',
+        points: [{ step: 0, value: 0.9 }, { step: 8, value: 0 }, { step: 4, value: 0.5 }],
+      },
+      {
+        key: 'train/accuracy', experimentId: 'run-acc', experimentName: 'vit',
+        points: [{ step: 0, value: 0.4 }, { step: 5, value: 0.92 }],
+      },
+      {
+        key: 'train/empty', experimentId: 'run-empty', experimentName: 'empty-run',
+        points: [{ step: Number.NaN, value: Number.NaN }],
+      },
+      {
+        key: 'train/loss', experimentId: 'run-100', experimentName: 'scale-100',
+        points: [{ step: 3, value: 100 }],
+      },
+      {
+        key: 'train/accuracy', experimentId: 'run-120', experimentName: 'scale-120',
+        points: [{ step: 6, value: 120 }],
+      },
+    ]
+    const { container } = render(<LineChart series={input} maxPoints={2} />)
+    const svg = screen.getByRole('img', { name: '折线图' })
+    const id = svg.getAttribute('aria-describedby')
+    expect(id).toMatch(/^line-chart-summary-/)
+    const summary = document.getElementById(id!)
+    expect(summary).toHaveAttribute('data-slot', 'line-chart-summary')
+    // Greatest raw step wins even if the input is unsorted; zero is not treated as missing.
+    expect(summary).toHaveTextContent('resnet50 · train/loss：最后有效 step 8，值 0')
+    expect(summary).toHaveTextContent('vit · train/accuracy：最后有效 step 5，值 0.92')
+    expect(summary).toHaveTextContent('empty-run · train/empty：无有效数据点')
+    expect(summary).toHaveTextContent('scale-100 · train/loss：最后有效 step 3，值 100')
+    expect(summary).toHaveTextContent('scale-120 · train/accuracy：最后有效 step 6，值 120')
   })
 })
