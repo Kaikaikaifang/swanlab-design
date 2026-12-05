@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
 import { lttb } from './chart'
-import type { MetricPoint } from './index'
+import { formatMetricValue, type MetricPoint } from './index'
 
 const points = (count: number): MetricPoint[] => Array.from({ length: count }, (_, step) => ({
   step,
   value: Math.sin(step / 20) + step / count,
 }))
+
+describe('metric value formatting', () => {
+  it.each([
+    [100, '100'], [120, '120'], [500, '500'], [0, '0'], [-500, '-500'],
+    [1.20, '1.2'], [1.00, '1'], [0.00100, '0.001'],
+    [10_000, '1.00e+4'], [0.0001, '1.00e-4'],
+  ])('formats %s as %s without losing integer magnitude', (value, expected) => {
+    expect(formatMetricValue(value, 3)).toBe(expected)
+  })
+})
 
 describe('renderer-independent LTTB', () => {
   it('returns the original points when no sampling is needed', () => {

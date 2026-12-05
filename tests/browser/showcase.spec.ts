@@ -509,6 +509,24 @@ test('LineChart exposes each run and last valid step/value through the Chromium 
   expect(description).toContain('empty-run · train/loss：无有效数据点')
 })
 
+test('metric formatting preserves SVG and Recharts tick and tooltip magnitude', async ({ page }) => {
+  await page.goto('/#/components/line-chart')
+  const svg = page.getByTestId('metric-format-svg').locator('svg')
+  await expect(svg).toBeVisible()
+  expect(await svg.locator('text[x="-6"]').allTextContents()).toEqual(['100', '200', '300', '400', '500'])
+
+  const chart = page.getByTestId('metric-format-recharts').locator('.recharts-wrapper')
+  await expect(chart.locator('.recharts-line-curve')).toBeVisible()
+  const tickLabels = chart.locator('.recharts-yAxis-tick-labels text')
+  await expect(tickLabels.last()).toHaveText('500')
+  const ticks = await tickLabels.allTextContents()
+  expect(ticks).toEqual(expect.arrayContaining(['100', '500']))
+  await chart.scrollIntoViewIfNeeded()
+  const box = (await chart.boundingBox())!
+  await page.mouse.move(await chartStepX(chart, 1, 0, 1), box.y + 60)
+  await expect(chart.locator('.recharts-tooltip-item')).toHaveText(/500$/)
+})
+
 test.describe('reduced-motion preferences', () => {
   test.use({ reducedMotion: 'reduce' })
 

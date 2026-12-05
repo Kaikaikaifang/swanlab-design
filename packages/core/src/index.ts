@@ -84,7 +84,10 @@ export function formatMetricValue(value: number, precision = 4): string {
   if (Math.abs(value) >= 1e4 || (Math.abs(value) < 1e-3 && value !== 0)) {
     return value.toExponential(2)
   }
-  return value.toPrecision(precision).replace(/\.?0+$/, '')
+  const formatted = value.toPrecision(precision)
+  // Remove trailing zeroes only from the fractional part. A regex like /\.?0+$/
+  // would turn 100 / 120 / 500 into 1 / 12 / 5 even though no decimal point exists.
+  return formatted.includes('.') ? formatted.replace(/0+$/, '').replace(/\.$/, '') : formatted
 }
 
 export function formatDuration(ms: number): string {
