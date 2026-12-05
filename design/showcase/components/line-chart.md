@@ -70,6 +70,16 @@ line-chart/accessibility-summary
 
 这个例子有两条末步不同的曲线、真实 0 值、100 / 120 整数量级和一个空序列。数值直接保留原始有限值，不做精度或尾零压缩。验收看 Chromium 无障碍树能否回答「哪个 run 在哪一步得到多少 loss」；这不等于真机读屏已经验证，也不提供完整数据表替代。
 
+## 数值量级
+
+共享 `formatMetricValue` 只在**小数部分**删除尾零：100 / 120 / 500 仍是 100 / 120 / 500，不会变成 1 / 12 / 5；1.20 写成 1.2，科学计数的既有边界保持不变。摘要 PR 中的 `String(value)` 语义不改。
+
+```example
+line-chart/numeric-scale
+```
+
+同一组 100 → 500 在默认 SVG 与 Recharts 中并排展示；Y 轴刻度、Recharts tick 与 tooltip 都必须是同一量级。
+
 ```do
 **每系列 ≤ 1,500 点、预算 300**：`<LineChart series={runs.map(toSeries)} />`，颜色由顺序决定。
 ```
