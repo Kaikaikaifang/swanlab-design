@@ -30,7 +30,10 @@ function routeManifest(): string[] {
 // missing baselines still fail, never auto-update.
 const routes = process.env.SHOWCASE_VISUAL_ALL
   ? routeManifest()
-  : ['/', '/charts/sync', '/components/status-badge', '/components/section', '/components/empty-state']
+  : [
+    '/', '/charts/sync', '/components/status-badge', '/components/section', '/components/empty-state',
+    '/components/line-chart', '/components/line-chart-recharts',
+  ]
 const targets = [
   { kind: 'desktop', mode: 'light', width: 1280, height: 900 },
   { kind: 'desktop', mode: 'dark', width: 1280, height: 900 },
