@@ -24,7 +24,7 @@ resizable-overlay/basic
 | `minWidth` / `minHeight` | `number` | `100 / 80` | 最小提交尺寸 |
 | `maxWidth` / `maxHeight` | `number` | `Infinity` | 最大提交尺寸，调用方应同时考虑容器上限 |
 | `snapGrid` | `number` | `1` | 拖拽值先按 px 网格取整，再 clamp |
-| `onResize` | `(width, height) => void` | — | 只在 mouseup 提交一次 |
+| `onResize` | `(width, height) => void` | — | 只在正常 mouseup 提交一次；拖拽被卸载或新的按下取消时不提交 |
 | `children` | `ReactNode` | — | 被调整尺寸的内容 |
 
 ## 一次拖拽的状态
@@ -33,6 +33,7 @@ resizable-overlay/basic
 2. move 只更新 preview，不调用 `onResize`，因此拖动时图表可以重排而持久化不会高频写入。
 3. up 重新计算最后一次位置，先 snap 后 clamp，提交 committed 与 `onResize`，再移除 window 监听。
 4. 外部若要强制新尺寸，应提供明确的重置 / key 契约，不要误以为改 `width` prop 就会覆盖 committed 状态。
+5. 拖拽进行中组件被卸载（卡片关闭、路由切换）时，这次拖动取消：window 监听随组件移除，之后不再预览、不提交，也不调用旧的 `onResize`。一次拖拽中再次按下同样先取消上一次，所以一次松开只提交一次。
 
 ## 产品里的尺寸记忆
 
