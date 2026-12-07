@@ -48,6 +48,8 @@ The default SVG renderer remains available and is not replaced by this slice. A 
 
 Axis labels are text the reader decodes, not disabled content. Both renderers draw their X and Y ticks with `color.chart.axis.label`, never `text.disabled`, and that token keeps at least 4.5:1 on the default surface and on the raised `ChartPanel` surface in every mode (thinnest: 4.59:1, default light inside a panel). `pnpm tokens:contrast` gates both pairs, and a browser test measures the real ticks of each renderer against their real surface in all four host themes.
 
+The panel's own copy follows the same rule. `ChartPanel`'s empty message 「暂无数据」 is `color.text.muted`, never `text.disabled` (which measured 1.99–2.60:1 on the raised panel); the error copy is `status.crashed.text`. A browser test measures both on the real panel in all four host themes and keeps loading, error and empty visibly distinct.
+
 ## Measured acceptance
 
 See `docs/testing.md` for the current production measurements and browser coverage. This slice passes first-paint, step-synchronized hover, continuous curves with real-gap breaks, continuous refresh, empty/single/missing data, 390px and Boring/host theme checks, so uPlot is not introduced. uPlot remains a fallback only for a future workload that fails measurement, not an alternative data model.

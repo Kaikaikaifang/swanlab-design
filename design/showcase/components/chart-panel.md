@@ -42,7 +42,7 @@ chart-panel/states
 
 - **loading**：覆盖层在上，children 仍挂载并保留几何与内部状态；请求失败 / 成功后必须清掉 loading。
 - **error**：错误覆盖层在上，children 不会被面板卸载。调用方若不能把旧曲线当作有效数据，应在错误时更换 children 或传入空 children。
-- **empty**：只有「非 loading + 非 error + 无 children」才出现；没有 series 但仍有 children 时，由图表自己的空态决定。
+- **empty**：只有「非 loading + 非 error + 无 children」才出现；没有 series 但仍有 children 时，由图表自己的空态决定。「暂无数据」用 muted 文字色，在面板表面上的对比度 ≥ 4.5:1——它是读者要读的信息，不是禁用文字。
 - 面板不执行请求，因此「请求失败后停在 loading」或「错误落到暂无数据」都是调用方状态机错误，不能靠面板兜底。
 
 ## 操作与无障碍
