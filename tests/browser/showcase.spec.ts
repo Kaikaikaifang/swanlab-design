@@ -915,3 +915,49 @@ test('ResizableOverlay resizes without dragging: keyboard and click commit throu
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
 })
+
+test('a ResizableOverlay drawn narrower than its saved size starts every drag from the visible edge', async ({ page }) => {
+  await page.goto('/#/components/resizable-overlay')
+  const example = page.locator('figure').filter({ has: page.getByText('resizable-overlay/constrained', { exact: true }) })
+  const handle = example.locator('[title="拖拽调整大小"]')
+  const root = handle.locator('..')
+  const status = example.getByText(/^槽位 342px · 保存 \d+ × \d+$/)
+  await expect(status).toHaveText('槽位 342px · 保存 504 × 320')
+  // Saved 504, drawn 342: the slot caps the layout, not the value.
+  expect((await root.boundingBox())!.width).toBe(342)
+
+  const drag = async (dx: number) => {
+    await handle.scrollIntoViewIfNeeded()
+    const box = (await handle.boundingBox())!
+    const x = box.x + box.width / 2
+    const y = box.y + box.height / 2
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + dx, y, { steps: 4 })
+    await page.mouse.up()
+  }
+  await drag(24)
+  await expect(status).toHaveText('槽位 342px · 保存 368 × 320')
+  // Still wider than the slot, so the edge the user sees has not moved.
+  expect((await root.boundingBox())!.width).toBe(342)
+  await drag(-16)
+  await expect(status).toHaveText('槽位 342px · 保存 328 × 320')
+  expect((await root.boundingBox())!.width).toBe(328)
+
+  // A new press during a preview still revokes it, from the visible edge too: the card returns
+  // to the saved 328 and a release in place keeps it there.
+  await handle.scrollIntoViewIfNeeded()
+  const box = (await handle.boundingBox())!
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + 40, y, { steps: 2 })
+  expect(await root.evaluate(node => (node as HTMLElement).style.width)).toBe('368px')
+  expect((await root.boundingBox())!.width).toBe(342)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  expect(await root.evaluate(node => (node as HTMLElement).style.width)).toBe('328px')
+  await page.mouse.up()
+  await expect(status).toHaveText('槽位 342px · 保存 328 × 320')
+})

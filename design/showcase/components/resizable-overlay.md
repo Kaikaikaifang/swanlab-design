@@ -42,9 +42,17 @@ resizable-overlay/keyboard
 | `onResize` | `(width, height) => void` | — | 只在正常 mouseup 提交一次；拖拽被卸载或新的按下取消时不提交 |
 | `children` | `ReactNode` | — | 被调整尺寸的内容 |
 
+## 卡片比槽位宽时
+
+窄屏上卡槽可能比用户保存的尺寸窄。**用 CSS 收敛显示，不要用 `maxWidth` 属性**：给覆盖层根元素加 `max-width: 100%`（下面的 `className="max-w-full"`）只限制画出来的宽度，`onResize` 仍收到用户想要的尺寸；`maxWidth` 会在回调之前把值截断。保存值保留用户的设定，`getSize()` 返回的也是它；而每一次新拖动都从用户看得到的卡边起算——342px 的槽里，右拖 24 得到 368（8px 网格），再从仍在 342 的卡边左拖 16 得到 328，不会从 368 起跳。
+
+```example
+resizable-overlay/constrained
+```
+
 ## 一次拖拽的状态
 
-1. mouse down 记录指针与当前 committed 尺寸；window 监听 move / up。
+1. mouse down 记录指针与**当前画出来的**尺寸（根节点的 `offsetWidth` / `offsetHeight`，没有布局时才退回 committed 尺寸）；window 监听 move / up。
 2. move 只更新 preview，不调用 `onResize`，因此拖动时图表可以重排而持久化不会高频写入。
 3. up 重新计算最后一次位置，先 snap 后 clamp，提交 committed 与 `onResize`，再移除 window 监听。
 4. 外部若要强制新尺寸，应提供明确的重置 / key 契约，不要误以为改 `width` prop 就会覆盖 committed 状态。
