@@ -1,6 +1,6 @@
 ---
 title: ResizableOverlay
-summary: 给图表卡或浮层一个东南角拖拽改尺寸的能力：预览时即时变化，mouseup 才提交；支持最小 / 最大边界与 snapGrid，当前仅鼠标交互。
+summary: 给图表卡或浮层一个东南角拖拽改尺寸的能力：预览时即时变化，mouseup 才提交；支持最小 / 最大边界与 snapGrid。拖动只支持鼠标，所以每个覆盖层都要配一个无需拖动的尺寸入口。
 order: 11
 status: adopted
 category: layout
@@ -15,6 +15,21 @@ resizable-overlay/basic
 ```
 
 拖拽右下角：尺寸按 20px 网格对齐，限制在 240×160 到 520×360 之间，松开后读数才更新。
+
+## 不用拖动也能改尺寸
+
+拖动需要按住指针；键盘用户和难以按住拖动的人要有另一条路（[WCAG 2.2 Dragging Movements](https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html)）。**每个 ResizableOverlay 都必须配一个无需拖动的入口**。`@swanlab/ui` 不依赖 raft-ui，所以入口和表单由调用方用 raft-ui 组合，组件只保证规则一致：
+
+- **入口可发现**：常驻可见的按钮，或至少在 `:focus-within` 时可见；不能只在 hover 时出现，普通触屏上也要看得到。名称说清目的（「设置尺寸…」），由 `DialogTrigger` 带上 `aria-haspopup="dialog"`。
+- **表单**：宽度、高度各一个字段（number，`step = snapGrid`，`min / max` 就是边界），打开时预填当前尺寸。表单 `noValidate`：不在网格上的值（337）交给组件按同一规则吸附成 340，不被原生 `stepMismatch` 先拦下。
+- **提交与取消**：Enter 或「应用」调用句柄的 `resize(width, height)`，吸附与边界和拖动完全相同，`onResize` 恰好一次；Esc 或「取消」保留原值。关闭后焦点回到入口（Base UI Dialog 的 `finalFocus`）。
+- **句柄**（`ref`）：`getSize()` 已提交尺寸；`fit(w, h)` 这些值会变成的尺寸（纯函数，改不了任何东西）；`resize(w, h)` 提交，进行中的拖动先取消。导出的 `fitResizableSize` 就是这同一份规则。
+
+```example
+resizable-overlay/keyboard
+```
+
+用键盘走一遍：Tab 到「设置尺寸…」按 Enter，焦点落在「宽度」；输入 337、Tab、输入 251、Enter——卡片变成 340 × 260，读数更新，焦点回到按钮。再打开、改完按 Esc，尺寸不变。
 
 ## 解剖
 
@@ -41,8 +56,8 @@ resizable-overlay/basic
 
 ## 当前交互限制
 
-- **只实现鼠标**：handle 是 `aria-hidden` 的装饰元素，没有键盘尺寸调整、触屏拖拽或读屏等价操作；20px 手柄也不满足 44px 触屏目标。
-- 手机与键盘流程必须提供固定尺寸预设、按钮调整或隐藏该能力，不能把 mouse-only 手柄当成全端完成态。这些硬化不在本页伪装完成。
+- **拖动手柄只支持鼠标**：handle 是 `aria-hidden` 的装饰元素，没有键盘尺寸调整、触屏拖拽或读屏等价操作；20px 手柄也不满足 44px 触屏目标。上面的「设置尺寸」入口因此是必需的替代，不是可选装饰。
+- 手机与键盘流程走上面的尺寸入口；产品里的真实图表卡要各自接入并在真实页面验证（包括用尺寸做 key 导致重挂载时的焦点去向），不能把 mouse-only 手柄当成全端完成态。
 - 拖拽能力不应破坏页面横向边界；调用方要给最大宽度与容器滚动 / 收敛规则。
 
 ```do
@@ -50,7 +65,7 @@ resizable-overlay/basic
 ```
 
 ```dont
-**把 width 当受控 prop、拖动时高频写存储，或声称键盘与触屏已支持。**
+**把 width 当受控 prop、拖动时高频写存储，只给一个拖动手柄就算完成尺寸调整，或声称手柄本身支持键盘与触屏。**
 ```
 
 相关：[ChartPanel](/components/chart-panel)、[Section](/components/section)、[模式 · 实验详情](/patterns/experiment-detail)、[模式 · 窄屏](/patterns/narrow)。

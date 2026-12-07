@@ -1,15 +1,16 @@
-import { fireEvent, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
+import { createRef, type ComponentProps, type Ref } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { ResizableOverlay } from './ResizableOverlay'
+import { ResizableOverlay, type ResizableOverlayHandle } from './ResizableOverlay'
 
 const handle = (container: HTMLElement) => container.querySelector('[title="拖拽调整大小"]') as HTMLElement
 const card = (container: HTMLElement) => container.firstElementChild as HTMLElement
 
-function mount(props: Partial<React.ComponentProps<typeof ResizableOverlay>> = {}) {
+function mount(props: Partial<ComponentProps<typeof ResizableOverlay>> = {}, ref?: Ref<ResizableOverlayHandle>) {
   const onResize = vi.fn()
   const view = render(
-    <ResizableOverlay width={320} height={220} snapGrid={20} onResize={onResize} {...props}>
+    <ResizableOverlay ref={ref} width={320} height={220} snapGrid={20} onResize={onResize} {...props}>
       <div>card</div>
     </ResizableOverlay>,
   )
@@ -88,5 +89,56 @@ describe('ResizableOverlay drag lifecycle', () => {
     fireEvent.mouseMove(window, { clientX: 70, clientY: 70 })
     fireEvent.mouseUp(window, { clientX: 50, clientY: 50 })
     expect(onResize).not.toHaveBeenCalled()
+  })
+
+  it('resize() commits like a finished drag: snapped, clamped, onResize exactly once', () => {
+    const ref = createRef<ResizableOverlayHandle>()
+    const { container, onResize } = mount({ maxWidth: 340 }, ref)
+
+    // A value off the grid is not rejected: it becomes what the overlay would have snapped
+    // a drag to. 337 -> 340 (then clamped to the 340 maximum), 251 -> 260.
+    expect(ref.current?.fit(337, 251)).toEqual({ width: 340, height: 260 })
+    expect(ref.current?.getSize()).toEqual({ width: 320, height: 220 })
+    expect(onResize).not.toHaveBeenCalled()
+
+    let applied: { width: number; height: number } | undefined
+    act(() => { applied = ref.current?.resize(337, 251) })
+    expect(applied).toEqual({ width: 340, height: 260 })
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenCalledWith(340, 260)
+    expect(card(container)).toHaveStyle({ width: '340px', height: '260px' })
+    expect(ref.current?.getSize()).toEqual({ width: 340, height: 260 })
+  })
+
+  it('resize() cancels a drag in progress: the mouseup that follows neither previews nor commits', () => {
+    const ref = createRef<ResizableOverlayHandle>()
+    const { container, onResize } = mount({}, ref)
+
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseMove(window, { clientX: 40, clientY: 40 })
+    expect(card(container)).toHaveStyle({ width: '360px', height: '260px' })
+
+    act(() => { ref.current?.resize(300, 200) })
+    expect(card(container)).toHaveStyle({ width: '300px', height: '200px' })
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenCalledWith(300, 200)
+
+    fireEvent.mouseMove(window, { clientX: 60, clientY: 60 })
+    expect(card(container)).toHaveStyle({ width: '300px', height: '200px' })
+    fireEvent.mouseUp(window, { clientX: 60, clientY: 60 })
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(ref.current?.getSize()).toEqual({ width: 300, height: 200 })
+  })
+
+  it('resize() ignores values that are not finite numbers', () => {
+    const ref = createRef<ResizableOverlayHandle>()
+    const { container, onResize } = mount({}, ref)
+
+    act(() => {
+      expect(ref.current?.resize(Number.NaN, 300)).toEqual({ width: 320, height: 220 })
+      expect(ref.current?.resize(300, Number.POSITIVE_INFINITY)).toEqual({ width: 320, height: 220 })
+    })
+    expect(onResize).not.toHaveBeenCalled()
+    expect(card(container)).toHaveStyle({ width: '320px', height: '220px' })
   })
 })

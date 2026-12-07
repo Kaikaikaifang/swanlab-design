@@ -15,7 +15,7 @@ export { Skeleton, SkeletonGroup } from './components/Skeleton'
 export { Spinner }          from './components/Spinner'
 export { EmptyState }       from './components/EmptyState'
 export { LineChart }        from './components/LineChart'
-export { ResizableOverlay } from './components/ResizableOverlay'
+export { ResizableOverlay, fitResizableSize } from './components/ResizableOverlay'
 
 // ── Phase 4 components ─────────────────────────────────────────────────────
 export { PaginationBar } from './components/PaginationBar'
@@ -30,7 +30,12 @@ export type { SkeletonProps, SkeletonGroupProps }          from './components/Sk
 export type { SpinnerProps }                               from './components/Spinner'
 export type { EmptyStateProps, EmptyStateVariant }         from './components/EmptyState'
 export type { LineChartProps, LineChartRenderer }         from './components/LineChart'
-export type { ResizableOverlayProps }                      from './components/ResizableOverlay'
+export type {
+  ResizableOverlayProps,
+  ResizableOverlaySize,
+  ResizableOverlayLimits,
+  ResizableOverlayHandle,
+} from './components/ResizableOverlay'
 export type {
   PaginationBarProps,
   OffsetPaginationBarProps,
