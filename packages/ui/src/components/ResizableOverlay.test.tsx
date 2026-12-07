@@ -141,4 +141,36 @@ describe('ResizableOverlay drag lifecycle', () => {
     expect(onResize).not.toHaveBeenCalled()
     expect(card(container)).toHaveStyle({ width: '320px', height: '220px' })
   })
+
+  it('starts every drag from the edge the user sees when a container draws the card narrower', () => {
+    const { container, onResize } = mount({ width: 504, height: 320, snapGrid: 8 })
+    // A 342px slot caps what is drawn (CSS max-width on the root); jsdom has no layout, so the
+    // layout size is simulated the way a browser would report it.
+    const root = card(container)
+    Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => Math.min(342, Number.parseFloat(root.style.width)) })
+    Object.defineProperty(root, 'offsetHeight', { configurable: true, get: () => Number.parseFloat(root.style.height) })
+
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseUp(window, { clientX: 24, clientY: 0 })
+    // 342 + 24 on the 8px grid: the first drag moves from the drawn edge, not from the saved 504.
+    expect(onResize).toHaveBeenLastCalledWith(368, 320)
+    expect(card(container)).toHaveStyle({ width: '368px' })
+
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseUp(window, { clientX: -16, clientY: 0 })
+    // The card is still drawn at 342, so the second drag gives 342 - 16, not 368 - 16.
+    expect(onResize).toHaveBeenLastCalledWith(328, 320)
+    expect(onResize).toHaveBeenCalledTimes(2)
+
+    // Replacing an unfinished drag still revokes its preview here as well.
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseMove(window, { clientX: 40, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '368px' })
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '328px' })
+    fireEvent.mouseUp(window, { clientX: 0, clientY: 0 })
+    expect(onResize).toHaveBeenCalledTimes(3)
+    expect(onResize).toHaveBeenLastCalledWith(328, 320)
+  })
 })
+

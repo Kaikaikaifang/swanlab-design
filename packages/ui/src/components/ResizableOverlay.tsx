@@ -44,7 +44,7 @@ export function fitResizableSize(width: number, height: number, limits: Resizabl
  * result goes through the same snap, bounds and `onResize` as a drag.
  */
 export interface ResizableOverlayHandle {
-  /** The committed size. */
+  /** The committed size: what a drag or resize() last saved, which a container may draw narrower. */
   getSize(): ResizableOverlaySize
   /** The size the given values become. Changes nothing. */
   fit(width: number, height: number): ResizableOverlaySize
@@ -89,6 +89,7 @@ export const ResizableOverlay = React.forwardRef<ResizableOverlayHandle, Resizab
   ) {
     const [committed, setCommitted] = React.useState({ width: initialWidth, height: initialHeight })
     const [preview, setPreview]     = React.useState<{ width: number; height: number } | null>(null)
+    const rootRef = React.useRef<HTMLDivElement>(null)
     const startRef = React.useRef<{ x: number; y: number; w: number; h: number } | null>(null)
     /** Ends the active drag without committing anything: on unmount, and before a new drag starts. */
     const cancelDragRef = React.useRef<(() => void) | null>(null)
@@ -125,11 +126,22 @@ export const ResizableOverlay = React.forwardRef<ResizableOverlayHandle, Resizab
 
     const handleMouseDown = React.useCallback((e: React.MouseEvent) => {
       e.preventDefault()
-      // A drag still in progress is replaced: its listeners and its preview go together, so the
-      // card is back at the committed size before this drag shows anything.
+      // A drag still in progress is replaced: its listeners and its preview go together.
+      const replaced = startRef.current
       cancelDragRef.current?.()
       setPreview(null)
-      startRef.current = { x: e.clientX, y: e.clientY, w: committed.width, h: committed.height }
+      // A new drag starts at the edge the user is looking at. A container may draw the card
+      // narrower than the size committed here (CSS `max-width` on a narrow screen), and the
+      // next drag must move from that visible edge, not jump from the saved width. While the
+      // DOM still shows the replaced drag's preview, that edge is the size the replaced drag
+      // started from; without a layout (not mounted, hidden) the committed size is all there is.
+      const root = rootRef.current
+      const drawn = replaced
+        ? { w: replaced.w, h: replaced.h }
+        : root && root.offsetWidth > 0 && root.offsetHeight > 0
+          ? { w: root.offsetWidth, h: root.offsetHeight }
+          : { w: committed.width, h: committed.height }
+      startRef.current = { x: e.clientX, y: e.clientY, ...drawn }
 
       const resolve = (ev: MouseEvent) => {
         if (!startRef.current) return { width: committed.width, height: committed.height }
@@ -171,6 +183,7 @@ export const ResizableOverlay = React.forwardRef<ResizableOverlayHandle, Resizab
 
     return (
       <div
+        ref={rootRef}
         className={rootCls}
         style={{ width: size.width, height: size.height }}
       >
