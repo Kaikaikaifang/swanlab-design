@@ -671,6 +671,9 @@ const sameColor = (page: Page, left: string, right: string) => page.evaluate(([a
   return raster(a, '#000') === raster(b, '#000') && raster(a, '#fff') === raster(b, '#fff')
 }, [left, right, RASTER] as const)
 
+/** Once adopted, the foundation sheet outranks the Boring `:root` layer: Boring states first on every page. */
+const HOST_STATES = [...CONTRAST_STATES].sort((a, b) => Number(b.modes.includes('boring')) - Number(a.modes.includes('boring')))
+
 async function showHostTheme(page: Page, state: { name: string; modes: string[] }) {
   const dark = state.name.endsWith('-dark')
   const boring = state.modes.includes('boring')
@@ -707,12 +710,9 @@ async function showHostTheme(page: Page, state: { name: string; modes: string[] 
 
 test('LineChart axis labels use the chart label token and keep 4.5:1 on their surface in every host theme', async ({ page }) => {
   const fillByTheme: Record<string, Record<string, string>> = {}
-  // Once adopted, the foundation sheet outranks the Boring `:root` layer, so the Boring
-  // states are measured first on every page.
-  const states = [...CONTRAST_STATES].sort((a, b) => Number(b.modes.includes('boring')) - Number(a.modes.includes('boring')))
   for (const route of [...new Set(AXIS_CHARTS.map(chart => chart.route))]) {
     await page.goto(`/#${route}`)
-    for (const state of states) {
+    for (const state of HOST_STATES) {
       await showHostTheme(page, state)
       for (const chart of AXIS_CHARTS.filter(item => item.route === route)) {
         const element = page.locator('figure').filter({ has: page.getByText(chart.example, { exact: true }) }).locator(chart.chart)
@@ -769,6 +769,68 @@ test('LineChart axis labels use the chart label token and keep 4.5:1 on their su
   // The same value in both renderers: switching `renderer` does not restyle the axis.
   for (const [theme, fills] of Object.entries(fillByTheme)) {
     expect(fills.Recharts, `${theme}: SVG and Recharts tick colour`).toBe(fills.SVG)
+  }
+})
+
+// ── ChartPanel state text ──────────────────────────────────────────────────
+
+/** Colour, real surface and WCAG contrast of one text node; tokens compared as the browser rasterizes them. */
+async function textOnSurface(text: Locator, colorToken: string, surfaceToken: string) {
+  return text.evaluate((node, [color, surface, contrastSource, rasterSource]) => {
+    const contrast = new Function(`return (${contrastSource})`)() as (a: string, b: string) => number
+    const raster = new Function(`return (${rasterSource})`)() as (c: string, base: string) => string
+    const root = getComputedStyle(document.documentElement)
+    let current: Element | null = node
+    let background = 'rgb(255, 255, 255)'
+    while (current) {
+      const candidate = getComputedStyle(current).backgroundColor
+      if (candidate && candidate !== 'rgba(0, 0, 0, 0)') { background = candidate; break }
+      current = current.parentElement
+    }
+    const foreground = getComputedStyle(node).color
+    const solid = (c: string) => raster(c, '#000') === raster(c, '#fff')
+    return {
+      ratio: contrast(raster(foreground, '#000'), raster(background, '#000')),
+      colorIsToken: raster(foreground, '#000') === raster(root.getPropertyValue(color).trim(), '#000'),
+      backgroundIsSurface: raster(background, '#000') === raster(root.getPropertyValue(surface).trim(), '#000'),
+      solid: solid(foreground) && solid(background),
+    }
+  }, [colorToken, surfaceToken, CONTRAST, RASTER] as const)
+}
+
+test('ChartPanel keeps its empty and error text at 4.5:1 on the panel in every host theme, with loading, error and empty staying distinct', async ({ page }) => {
+  await page.goto('/#/components/chart-panel')
+  const example = page.locator('figure').filter({ has: page.getByText('chart-panel/states', { exact: true }) })
+  const panel = (title: string) => example.locator(`section[aria-label="${title}"]`)
+  const loading = panel('train/loss · 加载中')
+  const failed = panel('train/loss · 请求失败')
+  const empty = panel('train/loss · 暂无数据')
+  const noData = empty.getByText('暂无数据', { exact: true })
+  const errorText = failed.getByRole('alert').locator('p')
+
+  for (const state of HOST_STATES) {
+    await showHostTheme(page, state)
+    // Each branch still shows its own content and only its own.
+    await expect(loading.locator('[aria-label="加载中"]')).toBeVisible()
+    await expect(loading.locator('svg[aria-describedby]')).toHaveCount(1)
+    await expect(loading.getByText('暂无数据')).toHaveCount(0)
+    await expect(errorText).toHaveText('请求超时，请检查网络后重试')
+    await expect(failed.getByText('暂无数据')).toHaveCount(0)
+    await expect(failed.locator('[aria-label="加载中"]')).toHaveCount(0)
+    await expect(noData).toBeVisible()
+    await expect(empty.getByRole('alert')).toHaveCount(0)
+    await expect(empty.locator('[aria-label="加载中"]')).toHaveCount(0)
+    await expect(empty.locator('svg')).toHaveCount(0)
+
+    const emptyText = await textOnSurface(noData, '--sl-text-muted', '--sl-surface-raised')
+    const failureText = await textOnSurface(errorText, '--sl-status-crashed-text', '--sl-surface-raised')
+    console.log(JSON.stringify({ theme: state.name, empty: Number(emptyText.ratio.toFixed(2)), error: Number(failureText.ratio.toFixed(2)) }))
+    for (const [name, measured] of [['暂无数据', emptyText], ['error text', failureText]] as const) {
+      expect(measured.solid, `${state.name} ${name}: opaque CSS colours`).toBe(true)
+      expect(measured.ratio, `${state.name} ${name}: contrast on the panel`).toBeGreaterThanOrEqual(4.5)
+      expect(measured.colorIsToken, `${state.name} ${name}: colour is its token`).toBe(true)
+      expect(measured.backgroundIsSurface, `${state.name} ${name}: drawn on the raised panel`).toBe(true)
+    }
   }
 })
 
