@@ -91,9 +91,6 @@ for (const route of routes) {
         fullPage: true,
         animations: 'disabled',
         caret: 'hide',
-        // Theme changes use transitions; remove the intermediate state instead of
-        // relying on sleep or accepting one-channel border differences.
-        style: '*, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } svg.lucide, svg.lucide * { shape-rendering: crispEdges !important; }',
         scale: 'css',
         threshold: 0,
         maxDiffPixels: 0,
@@ -156,9 +153,8 @@ for (const chart of CHARTS) {
     const element = chart.chart(figure)
     await expect(element).toBeVisible()
     const ticks = chart.ticks(element)
-    // The golden and the sensitivity check below share these options. No capture stylesheet:
-    // the chart holds no transition or animation once `settle` returns, and toHaveScreenshot
-    // only takes a stylesheet as `stylePath`, so an inline `style` would not reach it.
+    // The golden and the sensitivity check below share these options. Stability comes from
+    // `settle`: the chart holds no transition or animation by the time it returns.
     const capture = () => element.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' })
 
     for (const mode of ['light', 'dark'] as const) {
