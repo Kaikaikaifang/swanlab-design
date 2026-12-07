@@ -16,9 +16,15 @@ Public UI input does not include Recharts types:
 ```
 
 - `renderer`: `'svg' | 'recharts'`; default remains `'svg'` during the controlled migration.
-- `syncId`: optional product-level string shared by charts that should synchronize hover.
+- `syncId`: optional Recharts key shared by charts that synchronize hover.
 - `maxPoints`: renderer input budget per series. The backend contract is at most 1,500 displayed points per series; fixtures verify 1,500 → 300 sampling and the unsampled 1,500-point upper bound.
 - Series colors continue to resolve through `--sl-chart-series-{1..8}`; chart identity is not a Boring theme override.
+
+## SVG training-step selection
+
+Supply the same `stepDomain` to each chart and pass shared `selectedStep` and `previewStep` values. The chart reports tentative steps through `onPreviewStepChange` and confirmed steps through `onSelectStep`. Click, tap, Enter, and Space confirm a step. The horizontal position comes from the numeric step, so charts can align even when their observations have different endpoints or sampling density.
+
+A marker dot uses the exact finite observation at that step in the series, including zero. When the input has no observation at that step, the vertical marker still locates it. The page owns exact data lookups and any combined status announcement. The chart's read-only variant uses its existing static summary.
 
 ## Recharts adapter
 

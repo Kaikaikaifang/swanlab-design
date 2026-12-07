@@ -84,8 +84,24 @@ line-chart/numeric-scale
 **每系列 ≤ 1,500 点、预算 300**：`<LineChart series={runs.map(toSeries)} />`，颜色由顺序决定。
 ```
 
-```dont
-**往 SVG 渲染器里加悬停、缩放或自定义交互，或为了一个 tooltip 引入第二套图表库。** 交互走 Recharts 渲染器，数据层不变。
+## 多图共享训练步
+
+这个例子让 loss 和 accuracy 共用步号范围，虽然两图记录的步不同。试着固定第 4 步。loss 的真实值是 0，accuracy 同步显示步号位置，读数为「此步暂无数值」。
+
+```example
+line-chart/shared-step
 ```
+
+| SVG 属性 | 用法 |
+|---|---|
+| `stepDomain` | `readonly [min, max]`，两端均包含。多图传相同范围，让指示线按数值对齐。省略时使用当前图的观测范围。 |
+| `selectedStep` | 调用方保存的已确认步，`null` 表示当前没有固定。 |
+| `previewStep` | 调用方保存的预览步，`null` 表示清除预览。省略时只在当前图预览。 |
+| `onPreviewStepChange` | 鼠标位置或键盘方向键改变时，传入预览步。离开绘图区或取消预览时传 `null`。 |
+| `onSelectStep` | 点击、轻点、Enter 或空格确认，调用方据此更新 `selectedStep` 和读数。 |
+
+坐标按整数训练步换算。方向键通常移动一步，配合 Shift 移动十步，Home / End 到范围两端，Esc 取消预览。选定步仍在时，预览用虚线提示。实际点按传入序列的同一步原始值定位，零值也会画点。若要让选中标记贴合每个传入的点，可将 `maxPoints` 设为传入数据的上限。
+
+页面负责精确取数、缺值文案，以及确认后在同一个 `role="status"` 区域播报全部指标。预览期间保持该区域不变。Recharts 的 `syncId` 继续为原有 tooltip 提供同步悬停。
 
 相关：[ChartPanel](/components/chart-panel)、[LineChart · Recharts 渲染器](/components/line-chart-recharts)、[图表 · 采样](/charts/sampling)、[ADR 0001](/about/0001-chart-series-no-dark-override)。

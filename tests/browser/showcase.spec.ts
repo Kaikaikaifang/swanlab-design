@@ -978,3 +978,113 @@ test('a ResizableOverlay drawn narrower than its saved size starts every drag fr
   await page.mouse.up()
   await expect(status).toHaveText('槽位 342px · 保存 328 × 320')
 })
+
+test('SVG charts share numeric previews, preserve exact zero, and confirm only on activation', async ({ page }) => {
+  await page.goto('/#/components/line-chart')
+  const example = page.getByTestId('line-chart-shared-step')
+  const loss = example.getByRole('application', { name: /折线图 loss/ })
+  const accuracy = example.getByRole('application', { name: /折线图 accuracy/ })
+  const lossArea = loss.locator('[data-slot="line-chart-hit-area"]')
+  const fixedLoss = loss.locator('[data-step-marker="selected"]')
+  const fixedAccuracy = accuracy.locator('[data-step-marker="selected"]')
+  const status = example.getByRole('status')
+
+  await lossArea.scrollIntoViewIfNeeded()
+  const box = (await lossArea.boundingBox())!
+  const x = box.x + box.width * 0.4
+  const y = box.y + box.height / 2
+  const rawPath = await loss.locator('path').getAttribute('d')
+  await page.mouse.move(x, y)
+  await expect(accuracy.locator('[data-step-marker="preview"]')).toHaveAttribute('data-step', '4')
+  await expect(fixedLoss).toHaveCount(0)
+  await expect(status).toBeEmpty()
+
+  await page.mouse.click(x, y)
+  await expect(fixedLoss).toHaveAttribute('data-step', '4')
+  await expect(fixedAccuracy).toHaveAttribute('data-step', '4')
+  await expect(fixedLoss.locator('circle')).toHaveCount(1)
+  await expect(fixedAccuracy.locator('circle')).toHaveCount(0)
+  expect(await fixedLoss.locator('line').getAttribute('x1')).toBe(await fixedAccuracy.locator('line').getAttribute('x1'))
+  expect(await loss.locator('path').getAttribute('d')).toBe(rawPath)
+  const [zeroY] = await fixedLoss.locator('circle').evaluateAll(nodes => nodes.map(node => Number(node.getAttribute('cy'))))
+  expect(rawPath).toContain(`${Number(await fixedLoss.locator('circle').getAttribute('cx')).toFixed(2)},${zeroY.toFixed(2)}`)
+  await expect(status).toHaveText('step 4，loss 0，accuracy 此步暂无数值')
+
+  await accuracy.focus()
+  await accuracy.press('ArrowRight')
+  await expect(loss.locator('[data-step-marker="preview"]')).toHaveAttribute('data-step', '5')
+  await expect(status).toHaveText('step 4，loss 0，accuracy 此步暂无数值')
+  await accuracy.press('Escape')
+  await expect(loss.locator('[data-step-marker="preview"]')).toHaveCount(0)
+  await accuracy.press('ArrowRight')
+  await accuracy.press('ArrowRight')
+  await accuracy.press('Enter')
+  await expect(fixedLoss).toHaveAttribute('data-step', '6')
+  await expect(fixedAccuracy.locator('circle')).toHaveCount(1)
+  await expect(status).toHaveText('step 6，loss 0.4，accuracy 0.64')
+})
+
+test('a stationary fractional mouse click confirms the step previewed at a boundary', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/#/components/line-chart')
+  const example = page.getByTestId('line-chart-shared-step')
+  const loss = example.getByRole('application', { name: /折线图 loss/ })
+  const area = loss.locator('[data-slot="line-chart-hit-area"]')
+  await area.scrollIntoViewIfNeeded()
+  const box = (await area.boundingBox())!
+  // Just across the boundary between steps 3 and 4. Truncating x crosses back over it.
+  const boundary = box.x + box.width * 0.35
+  const x = boundary + 0.4
+  expect(Math.floor(x)).toBeLessThan(boundary)
+  await page.mouse.move(x, box.y + box.height / 2)
+  const preview = example.locator('[data-step-marker="preview"]')
+  await expect(preview).toHaveCount(2)
+  await expect(preview.first()).toHaveAttribute('data-step', '4')
+  await expect(preview.last()).toHaveAttribute('data-step', '4')
+
+  await page.mouse.down()
+  await expect(example.getByRole('status')).toBeEmpty()
+  await page.mouse.up()
+  await expect(example.getByRole('status')).toHaveText('step 4，loss 0，accuracy 此步暂无数值')
+  await expect(preview).toHaveCount(0)
+})
+
+test.describe('SVG training-step selection on a touch viewport', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
+
+  test('ignores a cancelled touch and a scroll, then retains the first tap on a shared step', async ({ page }) => {
+    await page.goto('/#/components/line-chart')
+    const example = page.getByTestId('line-chart-shared-step')
+    const loss = example.getByRole('application', { name: /折线图 loss/ })
+    const accuracy = example.getByRole('application', { name: /折线图 accuracy/ })
+    const lossArea = loss.locator('[data-slot="line-chart-hit-area"]')
+    await lossArea.scrollIntoViewIfNeeded()
+    const session = await page.context().newCDPSession(page)
+    const initial = (await lossArea.boundingBox())!
+    const start = { x: initial.x + initial.width * 0.2, y: initial.y + initial.height / 2 }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+    await expect(example.getByRole('status')).toBeEmpty()
+
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [start] })
+    for (const distance of [45, 95, 135]) {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...start, y: start.y - distance }] })
+    }
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await expect.poll(async () => (await lossArea.boundingBox())!.y).toBeLessThan(initial.y - 10)
+    await expect(example.getByRole('status')).toBeEmpty()
+
+    await lossArea.scrollIntoViewIfNeeded()
+    const box = (await lossArea.boundingBox())!
+    const tap = { x: box.x + box.width * 0.35 + 0.4, y: box.y + box.height / 2 }
+    await expect(example.locator('[data-step-marker="preview"]')).toHaveCount(0)
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [tap] })
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await session.detach()
+    await expect(example.getByRole('status')).toHaveText('step 4，loss 0，accuracy 此步暂无数值')
+    await accuracy.scrollIntoViewIfNeeded()
+    await expect(accuracy.locator('[data-step-marker="selected"]')).toHaveAttribute('data-step', '4')
+    await expect(example.locator('[data-step-marker="preview"]')).toHaveCount(0)
+    await expectNoOverflow(page)
+  })
+})
