@@ -54,7 +54,7 @@ The end of `theme-boring.css` contains the semantic alias layer for raft-ui 0.10
 
 - `pnpm tokens:check` fails when either CSS file differs from `tokens.json`, or the raft compatibility effective-value/contrast guard fails.
 - `pnpm tokens:check:rn` fails when the RN output differs from `tokens.json`, any color leaf is not RN-parseable, or a reference/shape assertion fails.
-- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation, then checks 68 text/interaction/status pairs (64 at 4.5:1, 4 focus pairs at 3:1) across default light/dark and Boring light/dark.
+- `pnpm tokens:contrast` checks chart-series contrast independently of theme generation, then checks 76 text/interaction/status pairs (72 at 4.5:1, 4 focus pairs at 3:1) across default light/dark and Boring light/dark.
 
 ## Contrast corrections
 
@@ -63,7 +63,9 @@ The deleted-status dark text was corrected without changing its muted semantic r
 - default dark: `#57534e` → `#a8a29e`, measured **2.29:1 → 6.93:1** on `#1c1917`.
 - Boring Dark: `oklch(0.45 0 0)` → `oklch(0.70 0 0)`, measured **2.48:1 → 6.91:1** on `oklch(0.19 0 0)`.
 
-All 68 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
+The default SVG `LineChart` drew its X and Y labels with `color.text.disabled` instead of the chart's own `color.chart.axis.label`, the value the Recharts renderer already used. On the default surface that measured **2.52:1 → 4.80:1** (default light), **2.29:1 → 6.93:1** (default dark), **2.67:1 → 4.85:1** (Boring light) and **2.24:1 → 6.24:1** (Boring Dark); on the raised `ChartPanel` surface the new values are 4.59:1, 6.01:1, 4.72:1 and 5.82:1. `pnpm tokens:contrast` now gates the axis-label token on both surfaces.
+
+All 76 consumed text/interaction/status pairs now meet the 4.5:1 text and 3:1 non-text thresholds; there are no contrast-failure exceptions.
 
 `color.chart.tooltip.text` is an independent `#fafaf9` token in every mode, rather than a reuse of `text.inverse`. Measured contrast is **16.74:1** on the default-dark tooltip background and **19.06:1** on the Boring Dark background.
 

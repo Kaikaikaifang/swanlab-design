@@ -18,9 +18,9 @@
         "boring-light",
         "boring-dark"
       ],
-      "pairs": 68,
+      "pairs": 76,
       "textMinimum": 4.5,
-      "textPairs": 64,
+      "textPairs": 72,
       "textMinRatio": 4.51,
       "focusMinimum": 3,
       "focusPairs": 4,
@@ -67,6 +67,18 @@
           "name": "chart/tooltip",
           "minimum": 4.5,
           "ratio": 14.52
+        },
+        {
+          "state": "default-light",
+          "name": "chart/axis-label",
+          "minimum": 4.5,
+          "ratio": 4.8
+        },
+        {
+          "state": "default-light",
+          "name": "chart/axis-label/raised",
+          "minimum": 4.5,
+          "ratio": 4.59
         },
         {
           "state": "default-light",
@@ -172,6 +184,18 @@
         },
         {
           "state": "default-dark",
+          "name": "chart/axis-label",
+          "minimum": 4.5,
+          "ratio": 6.93
+        },
+        {
+          "state": "default-dark",
+          "name": "chart/axis-label/raised",
+          "minimum": 4.5,
+          "ratio": 6.01
+        },
+        {
+          "state": "default-dark",
           "name": "status/running",
           "minimum": 4.5,
           "ratio": 5.74
@@ -274,6 +298,18 @@
         },
         {
           "state": "boring-light",
+          "name": "chart/axis-label",
+          "minimum": 4.5,
+          "ratio": 4.85
+        },
+        {
+          "state": "boring-light",
+          "name": "chart/axis-label/raised",
+          "minimum": 4.5,
+          "ratio": 4.72
+        },
+        {
+          "state": "boring-light",
           "name": "status/running",
           "minimum": 4.5,
           "ratio": 5.49
@@ -373,6 +409,18 @@
           "name": "chart/tooltip",
           "minimum": 4.5,
           "ratio": 19.06
+        },
+        {
+          "state": "boring-dark",
+          "name": "chart/axis-label",
+          "minimum": 4.5,
+          "ratio": 6.24
+        },
+        {
+          "state": "boring-dark",
+          "name": "chart/axis-label/raised",
+          "minimum": 4.5,
+          "ratio": 5.82
         },
         {
           "state": "boring-dark",
@@ -504,6 +552,6 @@
   },
   "tests": {
     "unit": 57,
-    "browser": 46
+    "browser": 47
   }
 }

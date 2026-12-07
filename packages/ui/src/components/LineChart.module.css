@@ -62,7 +62,9 @@
 
 .axisLabel {
   font-size: 10px;
-  fill: var(--sl-text-disabled, #94a3b8);
+  /* Axis labels are text the reader decodes, not disabled content: the chart's own label
+     token, the same value the Recharts renderer draws its ticks with. */
+  fill: var(--sl-chart-axis-label);
   font-family: inherit;
 }
 

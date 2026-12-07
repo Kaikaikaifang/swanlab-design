@@ -43,7 +43,7 @@ Do not duplicate test assets for ordinary components that will be replaced by ra
 
 ## Contrast thresholds
 
-Text and status labels require **4.5:1**; focus and non-text indicators require **3:1**. All 68 semantic pairs pass without exceptions, including the independent chart-tooltip text token (16.74:1 default dark, 19.06:1 Boring Dark). The deleted-status dark correction is documented in `design/tokens/README.md`:
+Text and status labels require **4.5:1**; focus and non-text indicators require **3:1**. All 76 semantic pairs pass without exceptions, including the independent chart-tooltip text token (16.74:1 default dark, 19.06:1 Boring Dark) and the chart axis-label token on both the default and the raised chart surface. A browser test also measures the real default-SVG and Recharts ticks against their real surface in all four host themes (`>= 4.5:1`); the default themes are shown by re-declaring `foundation.css` after the Boring layer, because the site itself cannot leave Boring. The deleted-status dark correction is documented in `design/tokens/README.md`:
 
 - default dark: 2.29:1 → 6.93:1
 - Boring Dark: 2.48:1 → 6.91:1

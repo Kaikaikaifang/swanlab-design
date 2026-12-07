@@ -88,6 +88,9 @@ export const pairs = [
   { name: 'interactive/ghost', foreground: '--sl-interactive-ghost-text', background: '--sl-surface-default', minimum: 4.5 },
   { name: 'focus/accent', foreground: '--sl-accent-strong', background: '--sl-surface-default', minimum: 3 },
   { name: 'chart/tooltip', foreground: '--sl-chart-tooltip-text', background: '--sl-chart-tooltip-bg', minimum: 4.5 },
+  // Axis labels are read, not decoration: both chart surfaces a LineChart is drawn on.
+  { name: 'chart/axis-label', foreground: '--sl-chart-axis-label', background: '--sl-surface-default', minimum: 4.5 },
+  { name: 'chart/axis-label/raised', foreground: '--sl-chart-axis-label', background: '--sl-surface-raised', minimum: 4.5 },
 ]
 
 for (const status of ['running', 'finished', 'crashed', 'stopped', 'archived', 'pending', 'deleted', 'failed']) {
