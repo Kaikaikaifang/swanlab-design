@@ -160,7 +160,12 @@ export const ResizableOverlay = React.forwardRef<ResizableOverlayHandle, Resizab
       }
 
       const onUp = (ev: MouseEvent) => {
-        const next = resolve(ev)
+        const start = startRef.current
+        // A press that never moved commits what is already saved: a click on the handle must
+        // not rewrite the size, and must not snap a card a container draws narrower down to
+        // its visible edge (504 saved, 342 drawn -> a click stays 504; a real drag starts at 342).
+        const moved = start !== null && (ev.clientX !== start.x || ev.clientY !== start.y)
+        const next = moved ? resolve(ev) : committed
         setCommitted(next)
         setPreview(null)
         endDrag()

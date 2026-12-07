@@ -936,6 +936,23 @@ test('a ResizableOverlay drawn narrower than its saved size starts every drag fr
     await page.mouse.move(x + dx, y, { steps: 4 })
     await page.mouse.up()
   }
+  // From this state (saved 504, drawn 342): drag right without releasing, press again on the
+  // visible handle and release where pressed. The click commits the saved 504 once, not the
+  // visible 342 snapped to 344.
+  await handle.scrollIntoViewIfNeeded()
+  const pressed = (await handle.boundingBox())!
+  const px = pressed.x + pressed.width / 2
+  const py = pressed.y + pressed.height / 2
+  await page.mouse.move(px, py)
+  await page.mouse.down()
+  await page.mouse.move(px + 24, py, { steps: 2 })
+  expect(await root.evaluate(node => (node as HTMLElement).style.width)).toBe('368px')
+  await page.mouse.move(px, py)
+  await page.mouse.down()
+  expect(await root.evaluate(node => (node as HTMLElement).style.width)).toBe('504px')
+  await page.mouse.up()
+  await expect(status).toHaveText('槽位 342px · 保存 504 × 320')
+
   await drag(24)
   await expect(status).toHaveText('槽位 342px · 保存 368 × 320')
   // Still wider than the slot, so the edge the user sees has not moved.
