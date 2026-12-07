@@ -426,7 +426,8 @@ test('raft tabs support keyboard navigation and overlay resizing snaps on mouseu
   await expect(raft.getByText('当前：日志')).toBeVisible()
 
   await page.goto('/#/components/resizable-overlay')
-  const handle = page.locator('[title="拖拽调整大小"]')
+  // Two overlays live on this page since the no-drag example: drag the first one's handle.
+  const handle = page.locator('figure').filter({ has: page.getByText('resizable-overlay/basic', { exact: true }) }).locator('[title="拖拽调整大小"]')
   await handle.scrollIntoViewIfNeeded()
   const box = (await handle.boundingBox())!
   await page.mouse.move(box.x + box.width - 4, box.y + box.height - 4)
@@ -834,3 +835,83 @@ test('ChartPanel keeps its empty and error text at 4.5:1 on the panel in every h
   }
 })
 
+
+// ── ResizableOverlay without dragging ──────────────────────────────────────
+
+test('ResizableOverlay resizes without dragging: keyboard and click commit through the drag rule, cancel keeps the size, focus returns', async ({ page }) => {
+  await page.goto('/#/components/resizable-overlay')
+  const example = page.locator('figure').filter({ has: page.getByText('resizable-overlay/keyboard', { exact: true }) })
+  const opener = example.getByRole('button', { name: '设置尺寸…' })
+  const dialog = page.getByRole('dialog', { name: '设置卡片尺寸' })
+  const width = dialog.getByLabel('宽度')
+  const height = dialog.getByLabel('高度')
+  const status = example.getByText(/^当前 \d+ × \d+$/)
+  const card = example.locator('[title="拖拽调整大小"]').locator('..')
+  await expect(status).toHaveText('当前 320 × 220')
+  await expect(opener).toHaveAttribute('aria-haspopup', 'dialog')
+
+  // Keyboard only: Enter on the visible button opens the dialog with focus in the first field.
+  await opener.focus()
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeVisible()
+  await expect(width).toBeFocused()
+  await width.fill('')
+  await page.keyboard.type('337')
+  await page.keyboard.press('Tab')
+  await expect(height).toBeFocused()
+  await page.keyboard.type('251')
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeHidden()
+  // Off-grid values take the drag's own rule: 337 snaps to 340, 251 to 260.
+  await expect(status).toHaveText('当前 340 × 260')
+  await expect(card).toHaveCSS('width', '340px')
+  await expect(card).toHaveCSS('height', '260px')
+  await expect(opener).toBeFocused()
+
+  // Cancel keeps the size: Escape discards the edit and returns focus as well.
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeVisible()
+  await width.fill('')
+  await page.keyboard.type('460')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(status).toHaveText('当前 340 × 260')
+  await expect(opener).toBeFocused()
+
+  // Arrow keys step by the grid.
+  await page.keyboard.press('Enter')
+  await expect(width).toBeFocused()
+  await page.keyboard.press('ArrowUp')
+  await expect(width).toHaveValue('360')
+  await page.keyboard.press('Enter')
+  await expect(dialog).toBeHidden()
+  await expect(status).toHaveText('当前 360 × 260')
+
+  // Mouse: a click opens the same dialog; an empty field cannot be applied; a huge value clamps.
+  await opener.click()
+  await expect(dialog).toBeVisible()
+  await width.fill('')
+  await expect(dialog.getByRole('button', { name: '应用' })).toBeDisabled()
+  await expect(width).toHaveAttribute('aria-invalid', 'true')
+  await dialog.getByRole('button', { name: '取消' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(status).toHaveText('当前 360 × 260')
+  await opener.click()
+  await width.fill('9999')
+  await dialog.getByRole('button', { name: '应用' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(status).toHaveText('当前 520 × 260')
+  await expect(opener).toBeFocused()
+
+  // The entry is not a hover-only affordance: it is visible on a phone, where the dialog fits.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await opener.scrollIntoViewIfNeeded()
+  await expect(opener).toBeVisible()
+  await opener.click()
+  await expect(dialog).toBeVisible()
+  const box = (await dialog.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(0)
+  expect(box.x + box.width).toBeLessThanOrEqual(390)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
