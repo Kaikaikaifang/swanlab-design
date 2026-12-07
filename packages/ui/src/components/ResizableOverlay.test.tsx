@@ -141,4 +141,69 @@ describe('ResizableOverlay drag lifecycle', () => {
     expect(onResize).not.toHaveBeenCalled()
     expect(card(container)).toHaveStyle({ width: '320px', height: '220px' })
   })
+
+  /** A 342px slot caps what is drawn (CSS max-width on the root). jsdom has no layout, so the
+   *  layout size is simulated the way a browser would report it. */
+  function drawIn342Slot(container: HTMLElement) {
+    const root = card(container)
+    Object.defineProperty(root, 'offsetWidth', { configurable: true, get: () => Math.min(342, Number.parseFloat(root.style.width)) })
+    Object.defineProperty(root, 'offsetHeight', { configurable: true, get: () => Number.parseFloat(root.style.height) })
+  }
+
+  it('starts every drag from the edge the user sees when a container draws the card narrower', () => {
+    const { container, onResize } = mount({ width: 504, height: 320, snapGrid: 8 })
+    drawIn342Slot(container)
+
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseUp(window, { clientX: 24, clientY: 0 })
+    // 342 + 24 on the 8px grid: the first drag moves from the drawn edge, not from the saved 504.
+    expect(onResize).toHaveBeenLastCalledWith(368, 320)
+    expect(card(container)).toHaveStyle({ width: '368px' })
+
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseUp(window, { clientX: -16, clientY: 0 })
+    // The card is still drawn at 342, so the second drag gives 342 - 16, not 368 - 16.
+    expect(onResize).toHaveBeenLastCalledWith(328, 320)
+    expect(onResize).toHaveBeenCalledTimes(2)
+
+    // Replacing an unfinished drag still revokes its preview here as well.
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseMove(window, { clientX: 40, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '368px' })
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '328px' })
+    fireEvent.mouseUp(window, { clientX: 0, clientY: 0 })
+    expect(onResize).toHaveBeenCalledTimes(3)
+    expect(onResize).toHaveBeenLastCalledWith(328, 320)
+  })
+
+  it('keeps the saved size when a replaced drag is released in place on a card drawn narrower', () => {
+    const { container, onResize } = mount({ width: 504, height: 320, snapGrid: 8 })
+    drawIn342Slot(container)
+
+    // Drag right without releasing, press again on the visible handle, release where pressed.
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseMove(window, { clientX: 24, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '368px' })
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    expect(card(container)).toHaveStyle({ width: '504px' })
+    fireEvent.mouseUp(window, { clientX: 0, clientY: 0 })
+    // The click commits once and keeps 504, not the visible 342 snapped to 344.
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenCalledWith(504, 320)
+
+    // A second drag that really moves starts from the visible edge: 342 - 16 snapped is 328.
+    fireEvent.mouseDown(handle(container), { clientX: 0, clientY: 0 })
+    fireEvent.mouseUp(window, { clientX: -16, clientY: 0 })
+    expect(onResize).toHaveBeenLastCalledWith(328, 320)
+  })
+
+  it('a click on the handle commits the saved size unchanged, also off the grid', () => {
+    const { container, onResize } = mount({ width: 321, height: 221, snapGrid: 20 })
+    fireEvent.mouseDown(handle(container), { clientX: 5, clientY: 5 })
+    fireEvent.mouseUp(window, { clientX: 5, clientY: 5 })
+    expect(onResize).toHaveBeenCalledTimes(1)
+    expect(onResize).toHaveBeenCalledWith(321, 221)
+  })
 })
+

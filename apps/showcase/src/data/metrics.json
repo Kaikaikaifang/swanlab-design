@@ -551,7 +551,7 @@
     ]
   },
   "tests": {
-    "unit": 64,
-    "browser": 49
+    "unit": 67,
+    "browser": 50
   }
 }
