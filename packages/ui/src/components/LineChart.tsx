@@ -132,6 +132,7 @@ function SvgLineChart({
   const [width, setWidth] = React.useState(400)
   const [localPreview, setLocalPreview] = React.useState<number | null>(null)
   const previewSource = React.useRef<'keyboard' | 'pointer' | null>(null)
+  const pointerGesture = React.useRef<{ id: number; releaseStep: number | null } | null>(null)
   const preview = previewStep === undefined ? localPreview : previewStep
   const canPreview = Boolean(onPreviewStepChange || onSelectStep)
   const showStepMarker = selectedStep !== undefined || previewStep !== undefined || canPreview
@@ -207,10 +208,39 @@ function SvgLineChart({
     onSelectStep?.(step)
   }
 
-  function stepAtPointer(event: React.MouseEvent<SVGRectElement>) {
+  function stepAtPointer(event: React.PointerEvent<SVGRectElement>) {
     const rect = event.currentTarget.getBoundingClientRect()
-    if (rect.width <= 0) return xMin
-    return clampStep(Math.round(xMin + (event.clientX - rect.left) / rect.width * xRange))
+    const { clientX, clientY } = event
+    if (rect.width <= 0 || clientX < rect.left || clientX > rect.right ||
+      clientY < rect.top || clientY > rect.bottom) return null
+    return clampStep(Math.round(xMin + (clientX - rect.left) / rect.width * xRange))
+  }
+
+  function startPointerGesture(event: React.PointerEvent<SVGRectElement>) {
+    if (!event.isPrimary) return
+    pointerGesture.current = event.button === 0 ? { id: event.pointerId, releaseStep: null } : null
+  }
+
+  function endPointerGesture(event: React.PointerEvent<SVGRectElement>) {
+    const gesture = pointerGesture.current
+    // Pointer events retain fractional coordinates. Click supplies the activation,
+    // but its rounded coordinate can select a different step at a pixel boundary.
+    if (gesture?.id === event.pointerId) gesture.releaseStep = stepAtPointer(event)
+  }
+
+  function cancelPointerGesture(event: React.PointerEvent<SVGRectElement>) {
+    if (pointerGesture.current?.id !== event.pointerId) return
+    pointerGesture.current = null
+    if (previewSource.current === 'pointer') changePreview(null, null)
+  }
+
+  function confirmPointerGesture(event: React.MouseEvent<SVGRectElement>) {
+    const gesture = pointerGesture.current
+    pointerGesture.current = null
+    if (!gesture || gesture.releaseStep === null || event.detail === 0) return
+    // Some browsers expose a MouseEvent for click, without pointerId.
+    if ('pointerId' in event.nativeEvent && event.nativeEvent.pointerId !== gesture.id) return
+    confirmStep(gesture.releaseStep)
   }
 
   function handleKey(event: React.KeyboardEvent<SVGSVGElement>) {
@@ -374,7 +404,10 @@ function SvgLineChart({
               onPointerLeave={() => {
                 if (previewSource.current === 'pointer') changePreview(null, null)
               }}
-              onClick={canConfirm ? event => confirmStep(stepAtPointer(event)) : undefined}
+              onPointerDown={canConfirm ? startPointerGesture : undefined}
+              onPointerUp={canConfirm ? endPointerGesture : undefined}
+              onPointerCancel={canConfirm ? cancelPointerGesture : undefined}
+              onClick={canConfirm ? confirmPointerGesture : undefined}
             />
           )}
         </g>
