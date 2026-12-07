@@ -77,3 +77,39 @@
   stroke: var(--sl-border-default, #cbd5e1);
   stroke-width: 1;
 }
+
+.interactive {
+  touch-action: pan-y pinch-zoom;
+}
+
+.interactive:focus-visible {
+  outline: 2px solid var(--sl-text-default);
+  outline-offset: 2px;
+  border-radius: var(--sl-radius-md);
+}
+
+.hitArea {
+  cursor: crosshair;
+}
+
+.selectedLine {
+  stroke: var(--sl-text-muted);
+  stroke-width: 1;
+}
+
+.previewLine {
+  stroke: var(--sl-text-muted);
+  stroke-dasharray: 3 3;
+  stroke-width: 1;
+}
+
+.stepPill {
+  fill: var(--sl-chart-tooltip-bg);
+}
+
+.stepLabel {
+  fill: var(--sl-chart-tooltip-text);
+  font-size: var(--sl-text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
