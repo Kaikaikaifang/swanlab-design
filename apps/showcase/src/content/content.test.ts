@@ -83,7 +83,7 @@ describe('showcase content resolves', () => {
 
   it('states numbers that match the generated metrics', () => {
     expect(metrics.components.count).toBe(componentPages.length)
-    expect(metrics.contrast.semantic.pairs).toBe(68)
+    expect(metrics.contrast.semantic.pairs).toBe(76)
     expect(metrics.contrast.chart.minimum).toBe(3)
     expect(metrics.contrast.semantic.textMinimum).toBe(4.5)
     expect(metrics.tests.unit).toBeGreaterThan(0)

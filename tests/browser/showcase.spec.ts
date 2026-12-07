@@ -1,5 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import metrics from '../../apps/showcase/src/data/metrics.json' with { type: 'json' }
+// The token-level contrast check's own states and values: the browser measurement below
+// must agree with what `pnpm tokens:contrast` computes from tokens.json.
+import { CONTRAST_STATES, tokenValue } from '../../scripts/check-semantic-contrast.mjs'
 
 const routes = async (page: Page) =>
   page.evaluate(() => [...document.querySelectorAll('aside a[href^="#/"], aside a[href^="/"]')].map(a => (a as HTMLAnchorElement).getAttribute('href')!.replace(/^#/, '')))
@@ -629,3 +635,140 @@ test('a real raft-ui toast keeps its title and description readable in both mode
     expect(measured.description, `${mode} toast description`).toBeGreaterThanOrEqual(4.5)
   }
 })
+
+// ── Chart axis labels ──────────────────────────────────────────────────────
+
+const ROOT = fileURLToPath(new URL('../..', import.meta.url))
+/**
+ * The site always loads the Boring layer after foundation.css, so the foundation-only host
+ * (a product page that never loads theme-boring.css) cannot be reached by switching themes.
+ * Re-declaring foundation.css after both shows it: same selectors, same specificity, later
+ * in the cascade.
+ */
+const FOUNDATION_CSS = readFileSync(resolve(ROOT, 'design/tokens/foundation.css'), 'utf8')
+
+const AXIS_CHARTS = [
+  { renderer: 'SVG', route: '/components/line-chart', example: 'line-chart/two-series', chart: 'svg[aria-describedby]', ticks: 'text', surface: '--sl-surface-default' },
+  // ChartPanel is what a metric card is made of; it draws on the raised surface.
+  { renderer: 'SVG', route: '/components/line-chart', example: 'line-chart/in-panel', chart: 'svg[aria-describedby]', ticks: 'text', surface: '--sl-surface-raised' },
+  { renderer: 'Recharts', route: '/components/line-chart-recharts', example: 'line-chart-recharts/interactive', chart: 'svg[role="application"]', ticks: 'text.recharts-cartesian-axis-tick-value', surface: '--sl-surface-default' },
+] as const
+
+/** One pixel of a CSS colour, rasterized by the browser itself so oklch and color-mix resolve. */
+const RASTER = `(color, base) => {
+  const canvas = document.createElement('canvas')
+  const context = canvas.getContext('2d')
+  context.fillStyle = base
+  context.fillRect(0, 0, 1, 1)
+  context.fillStyle = color
+  context.fillRect(0, 0, 1, 1)
+  return [...context.getImageData(0, 0, 1, 1).data].join(',')
+}`
+
+/** Whether two CSS colour strings resolve to the same opaque pixel in this page. */
+const sameColor = (page: Page, left: string, right: string) => page.evaluate(([a, b, rasterSource]) => {
+  const raster = new Function(`return (${rasterSource})`)() as (color: string, base: string) => string
+  return raster(a, '#000') === raster(b, '#000') && raster(a, '#fff') === raster(b, '#fff')
+}, [left, right, RASTER] as const)
+
+async function showHostTheme(page: Page, state: { name: string; modes: string[] }) {
+  const dark = state.name.endsWith('-dark')
+  const boring = state.modes.includes('boring')
+  await page.evaluate(({ css, boring: isBoring, dark: isDark }) => {
+    const root = document.documentElement
+    const theme = isBoring ? (isDark ? 'boring-dark' : 'boring') : (isDark ? 'dark' : null)
+    if (!isBoring) {
+      const host = window as unknown as { foundationSheet?: CSSStyleSheet }
+      if (!host.foundationSheet) {
+        host.foundationSheet = new CSSStyleSheet()
+        host.foundationSheet.replaceSync(css)
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, host.foundationSheet]
+      }
+    }
+    const apply = (node: Element) => {
+      if (theme === null) node.removeAttribute('data-theme')
+      else node.setAttribute('data-theme', theme)
+    }
+    apply(root)
+    document.querySelectorAll('[data-theme]').forEach(apply)
+    root.classList.toggle('dark', isDark)
+    root.classList.toggle('light', !isDark)
+  }, { css: FOUNDATION_CSS, boring, dark })
+  // Colours transition; read them only once every transition has finished, and only once the
+  // theme layer really in effect is the requested one (tokens whose Boring and foundation
+  // values differ read as tokens.json says they must).
+  await expect.poll(() => page.evaluate(() => document.getAnimations()
+    .filter(animation => 'transitionProperty' in animation && animation.playState === 'running').length)).toBe(0)
+  for (const name of ['--sl-surface-raised', '--sl-text-default']) {
+    const actual = (await page.evaluate(variable => getComputedStyle(document.documentElement).getPropertyValue(variable), name)).trim()
+    expect(await sameColor(page, actual, tokenValue(name, state.modes)), `${state.name}: ${name} comes from the ${boring ? 'Boring' : 'foundation'} layer`).toBe(true)
+  }
+}
+
+test('LineChart axis labels use the chart label token and keep 4.5:1 on their surface in every host theme', async ({ page }) => {
+  const fillByTheme: Record<string, Record<string, string>> = {}
+  // Once adopted, the foundation sheet outranks the Boring `:root` layer, so the Boring
+  // states are measured first on every page.
+  const states = [...CONTRAST_STATES].sort((a, b) => Number(b.modes.includes('boring')) - Number(a.modes.includes('boring')))
+  for (const route of [...new Set(AXIS_CHARTS.map(chart => chart.route))]) {
+    await page.goto(`/#${route}`)
+    for (const state of states) {
+      await showHostTheme(page, state)
+      for (const chart of AXIS_CHARTS.filter(item => item.route === route)) {
+        const element = page.locator('figure').filter({ has: page.getByText(chart.example, { exact: true }) }).locator(chart.chart)
+        await expect(element.locator(chart.ticks).first()).toBeVisible()
+        const measured = await element.evaluate((node, [ticks, surface, contrastSource, rasterSource]) => {
+          const contrast = new Function(`return (${contrastSource})`)() as (a: string, b: string) => number
+          const raster = new Function(`return (${rasterSource})`)() as (color: string, base: string) => string
+          const root = getComputedStyle(document.documentElement)
+          const token = root.getPropertyValue('--sl-chart-axis-label').trim()
+          const surfaceToken = root.getPropertyValue(surface).trim()
+          const rows = [...node.querySelectorAll(ticks)].map(tick => {
+            const fill = getComputedStyle(tick).fill
+            let current: Element | null = tick
+            let background = 'rgb(255, 255, 255)'
+            while (current) {
+              const candidate = getComputedStyle(current).backgroundColor
+              if (candidate && candidate !== 'rgba(0, 0, 0, 0)') { background = candidate; break }
+              current = current.parentElement
+            }
+            return {
+              fill,
+              background,
+              ratio: contrast(raster(fill, '#000'), raster(background, '#000')),
+            }
+          })
+          const solid = (color: string) => raster(color, '#000') === raster(color, '#fff')
+          return {
+            count: rows.length,
+            minRatio: Math.min(...rows.map(row => row.ratio)),
+            fill: raster(rows[0].fill, '#000'),
+            fillIsToken: raster(rows[0].fill, '#000') === raster(token, '#000'),
+            background: raster(rows[0].background, '#000'),
+            backgroundIsSurface: raster(rows[0].background, '#000') === raster(surfaceToken, '#000'),
+            oneFill: new Set(rows.map(row => row.fill)).size === 1,
+            oneBackground: new Set(rows.map(row => row.background)).size === 1,
+            // A translucent layer would need compositing; a chart surface is opaque.
+            solid: rows.every(row => solid(row.fill) && solid(row.background)),
+          }
+        }, [chart.ticks, chart.surface, CONTRAST, RASTER] as const)
+        const label = `${state.name} · ${chart.renderer} ${chart.example}`
+        console.log(JSON.stringify({ theme: state.name, renderer: chart.renderer, example: chart.example, ticks: measured.count, ratio: Number(measured.minRatio.toFixed(2)), fill: measured.fill, background: measured.background }))
+        expect(measured.count, `${label}: tick count`).toBeGreaterThan(1)
+        expect(measured.minRatio, `${label}: lowest tick contrast`).toBeGreaterThanOrEqual(4.5)
+        expect(measured.fillIsToken, `${label}: tick colour is --sl-chart-axis-label`).toBe(true)
+        expect(measured.backgroundIsSurface, `${label}: drawn on ${chart.surface}`).toBe(true)
+        expect(measured.oneFill, `${label}: every tick shares one colour`).toBe(true)
+        expect(measured.oneBackground, `${label}: every tick sits on one surface`).toBe(true)
+        expect(measured.solid, `${label}: opaque CSS colours`).toBe(true)
+        fillByTheme[state.name] ??= {}
+        fillByTheme[state.name][chart.renderer] = measured.fill
+      }
+    }
+  }
+  // The same value in both renderers: switching `renderer` does not restyle the axis.
+  for (const [theme, fills] of Object.entries(fillByTheme)) {
+    expect(fills.Recharts, `${theme}: SVG and Recharts tick colour`).toBe(fills.SVG)
+  }
+})
+

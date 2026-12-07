@@ -31,7 +31,7 @@ design/tokens/tokens.json
 |---|---|
 | `pnpm tokens:check` | 任一 CSS 文件与 `tokens.json` 不一致，或 raft-ui 兼容别名层的有效值 / 对比度守卫不过（95 个别名、5 种宿主状态、25 组检查） |
 | `pnpm tokens:check:rn` | RN 输出与源不一致、任一颜色叶不能被 `normalize-colors` 解析、参考断言失败（521 个颜色叶） |
-| `pnpm tokens:contrast` | 任一图表系列在两种画布上低于 3:1，或 68 组文字 / 交互 / 状态配对里任一低于门槛 |
+| `pnpm tokens:contrast` | 任一图表系列在两种画布上低于 3:1，或 76 组文字 / 交互 / 状态配对里任一低于门槛 |
 
 本站的「一眼数据」与对比度表由 `scripts/showcase-metrics.mjs` 跑这些脚本生成，CI 用 `--check` 拒绝过期的数字。
 
