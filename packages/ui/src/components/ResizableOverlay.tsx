@@ -56,7 +56,10 @@ export function ResizableOverlay({
 
   const handleMouseDown = React.useCallback((e: React.MouseEvent) => {
     e.preventDefault()
+    // A drag still in progress is replaced: its listeners and its preview go together, so the
+    // card is back at the committed size before this drag shows anything.
     cancelDragRef.current?.()
+    setPreview(null)
     startRef.current = { x: e.clientX, y: e.clientY, w: committed.width, h: committed.height }
 
     const resolve = (ev: MouseEvent) => {
