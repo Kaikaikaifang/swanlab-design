@@ -74,6 +74,8 @@ Unselected information content keeps `--sl-semantic-info-bg` and its dark varian
 | `--danger`, `--danger-strong`, `--danger-muted`, `--danger-soft` | `--sl-status-crashed-{icon,text,border,bg}` |
 | `--inactive`, `--inactive-soft` | `--sl-neutral-500`, `--sl-surface-inset` |
 
+> `--danger*` 这些别名保留 `@botiverse/raft-ui@0.109.2` 的兼容语义，不是 SwanLab 自己的动作 token。产品内的 strong 危险按钮、危险文案与边框统一使用 `color.interactive.danger.strong.*`（见 [颜色](/foundations/color)）。
+
 Chart series and running/finished/crashed/stopped/failed statuses receive no Boring-specific recolor. Their existing default-dark variants still apply.
 
 ## Yellow allowlist (the only ordinary exceptions)

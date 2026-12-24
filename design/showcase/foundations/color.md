@@ -52,6 +52,22 @@ surface
 status
 ```
 
+## 交互与危险操作
+
+`interactive` 让动作语气与颜色一一对应：`primary` 是中性主操作，`secondary` / `ghost` 逐级降权，`danger` 是强危险操作。
+
+```tokens
+interactive
+```
+
+`interactive.danger.strong.*` 是实心危险动作的唯一口径：
+
+- **实心按钮**：`--sl-interactive-danger-strong-surface` + `-foreground`，悬停改用 `-hover`；不要用透明度或 90% 混色冒充实色悬停。
+- **普通表面上的危险文字/图标**：`--sl-interactive-danger-strong-text`；**危险边框或非装饰性 ring**：`-border`。
+- **`--sl-status-crashed-*` 只表达 `CRASHED` 状态和 soft 提示**，不用于实心危险按钮。状态语义不能替代错误摘要，`CRASHED` / `FAILED` 即使有徽标也要写明发生了什么。
+
+旧的 `--sl-interactive-danger-{bg,text,border}` 只作兼容别名，值分别与 `strong.surface / foreground / border` 对齐；新代码只用 `strong.*`。
+
 ## 图表系列
 
 八色序列以蓝为首，紫色退到第 5 位；没有深色覆盖（[ADR 0001](/about/0001-chart-series-no-dark-override)）：深色下用各自的 dark 变体，不做 Boring 的再上色。
@@ -62,7 +78,7 @@ chart.series
 
 ## 对比度证据
 
-`pnpm tokens:contrast` 的两道门槛分开写：下面第一张表是文字、交互与状态的配对（每个配对在四种宿主状态下测），第二张是图表系列对两种画布。
+`pnpm tokens:contrast` 的两道门槛分开写：下面第一张表是文字、交互、危险边界与状态的配对（每个配对按 4.5:1 或 3:1 门槛在四种宿主状态下测），第二张是图表系列对两种画布。
 
 ```contrast
 semantic
@@ -80,7 +96,10 @@ chart
 | 正文 / 次要说明 / 禁用 | `--sl-text-default` / `-muted` / `-disabled` |
 | 分隔线 / 控件边 / 强调边 | `--sl-border-subtle` / `-default` / `-strong` |
 | 主按钮 | `--sl-interactive-primary-bg` + `-text`（中性，不是黄） |
-| 危险且不可撤销 | `--sl-status-crashed-*`（只在确认对话框的确认按钮上） |
+| 危险且不可撤销（实心动作 / 确认按钮） | `--sl-interactive-danger-strong-surface` + `-foreground`，hover 用 `-hover` |
+| 普通表面上的危险文案 / 图标 | `--sl-interactive-danger-strong-text` |
+| 危险边框 / 非装饰性 ring | `--sl-interactive-danger-strong-border` |
+| 崩溃 / 失败状态、soft 提示 | `--sl-status-crashed-*`（仅状态或提示，不做实心按钮） |
 | 一条曲线 | `--sl-chart-series-<n>`，按系列顺序取，不要跳色 |
 | 「这是你 / agent 在干活」 | `--you`、`--presence-busy`，此外不用黄 |
 

@@ -179,8 +179,10 @@
   --sl-status-failed-icon: #f87171;
 
   /* Semantic — Interactive */
-  --sl-interactive-danger-bg: #dc2626;
-  --sl-interactive-danger-border: #b91c1c;
+  --sl-interactive-danger-strong-hover: #dc2626;
+  --sl-interactive-danger-strong-text: #fca5a5;
+  --sl-interactive-danger-strong-border: #f87171;
+  --sl-interactive-danger-border: #f87171;
 
   /* Data Freshness */
   --sl-freshness-live-bg: #064e3b;
@@ -230,8 +232,10 @@
   --sl-status-failed-icon: #ef4444;
 
   /* Semantic — Interactive */
-  --sl-interactive-danger-bg: #ef4444;
-  --sl-interactive-danger-border: #dc2626;
+  --sl-interactive-danger-strong-hover: #b91c1c;
+  --sl-interactive-danger-strong-text: #b91c1c;
+  --sl-interactive-danger-strong-border: #b91c1c;
+  --sl-interactive-danger-border: #b91c1c;
 
   /* Data Freshness */
   --sl-freshness-live-bg: #d1fae5;

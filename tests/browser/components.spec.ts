@@ -307,6 +307,35 @@ test('Section uses a decorative Lucide icon with currentColor and a native text 
 
 const galleryRoot = (page: Page) => page.locator('#root > div[data-theme]')
 
+test('Button danger uses the strong danger tokens with explicit light and dark hover colors', async ({ page }) => {
+  const danger = page.getByRole('button', { name: 'Danger' })
+  const light = { surface: 'rgb(211, 47, 47)', foreground: 'rgb(250, 250, 250)', border: 'rgb(185, 28, 28)', hover: 'rgb(185, 28, 28)' }
+  const dark = { surface: 'rgb(211, 47, 47)', foreground: 'rgb(250, 250, 250)', border: 'rgb(248, 113, 113)', hover: 'rgb(220, 38, 38)' }
+  const cases = [
+    { theme: 'boring', ...light },
+    { theme: 'boring-dark', ...dark },
+    { theme: 'light', ...light },
+    { theme: 'dark', ...dark },
+  ]
+
+  for (const expected of cases) {
+    await page.evaluate(theme => {
+      document.documentElement.setAttribute('data-theme', theme)
+      document.querySelectorAll('[data-theme]').forEach(node => node.setAttribute('data-theme', theme))
+    }, expected.theme)
+
+    const read = () => danger.evaluate(node => {
+      const style = getComputedStyle(node)
+      return { background: style.backgroundColor, color: style.color, border: style.borderTopColor }
+    })
+    await expect.poll(read).toEqual({ background: expected.surface, color: expected.foreground, border: expected.border })
+    await danger.hover()
+    await expect.poll(async () => (await read()).background).toBe(expected.hover)
+    await page.mouse.move(0, 0)
+    await expect.poll(async () => (await read()).background).toBe(expected.surface)
+  }
+})
+
 test('Button and Section header use neutral focus rings and keep compact desktop targets', async ({ page }) => {
   const primary = page.getByRole('button', { name: 'Primary' })
   await primary.evaluate(node => node.focus({ preventScroll: true }))
