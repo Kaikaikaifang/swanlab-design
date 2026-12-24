@@ -92,9 +92,9 @@ function metrics() {
         textMinimum: 4.5,
         textPairs: textPairs.length,
         textMinRatio: Number(Math.min(...textPairs.map(entry => entry.ratio)).toFixed(2)),
-        focusMinimum: 3,
-        focusPairs: report.length - textPairs.length,
-        focusMinRatio: Number(Math.min(...report.filter(entry => entry.minimum < 4.5).map(entry => entry.ratio)).toFixed(2)),
+        nonTextMinimum: 3,
+        nonTextPairs: report.length - textPairs.length,
+        nonTextMinRatio: Number(Math.min(...report.filter(entry => entry.minimum < 4.5).map(entry => entry.ratio)).toFixed(2)),
         rows: report.map(entry => ({ state: entry.state, name: entry.name, minimum: entry.minimum, ratio: Number(entry.ratio.toFixed(2)) })),
       },
       chart: {

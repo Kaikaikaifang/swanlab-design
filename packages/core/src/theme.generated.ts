@@ -173,9 +173,16 @@ export const theme = {
         border: "transparent",
       },
       danger: {
-        bg: "#ef4444",
-        text: "#ffffff",
-        border: "#dc2626",
+        strong: {
+          surface: "#d32f2f",
+          hover: "#b91c1c",
+          foreground: "#fafafa",
+          text: "#b91c1c",
+          border: "#b91c1c",
+        },
+        bg: "#d32f2f",
+        text: "#fafafa",
+        border: "#b91c1c",
       },
     },
     accent: {
@@ -426,8 +433,12 @@ export const themeDark = {
         text: "#e7e5e4",
       },
       danger: {
-        bg: "#dc2626",
-        border: "#b91c1c",
+        strong: {
+          hover: "#dc2626",
+          text: "#fca5a5",
+          border: "#f87171",
+        },
+        border: "#f87171",
       },
     },
     accent: {
@@ -646,9 +657,16 @@ export const themeBoring = {
         border: "transparent",
       },
       danger: {
-        bg: "#ef4444",
-        text: "#ffffff",
-        border: "#dc2626",
+        strong: {
+          surface: "#d32f2f",
+          hover: "#b91c1c",
+          foreground: "#fafafa",
+          text: "#b91c1c",
+          border: "#b91c1c",
+        },
+        bg: "#d32f2f",
+        text: "#fafafa",
+        border: "#b91c1c",
       },
     },
     accent: {
@@ -971,9 +989,16 @@ export const themeBoringDark = {
         border: "transparent",
       },
       danger: {
-        bg: "#dc2626",
-        text: "#ffffff",
-        border: "#b91c1c",
+        strong: {
+          surface: "#d32f2f",
+          hover: "#dc2626",
+          foreground: "#fafafa",
+          text: "#fca5a5",
+          border: "#f87171",
+        },
+        bg: "#d32f2f",
+        text: "#fafafa",
+        border: "#f87171",
       },
     },
     accent: {

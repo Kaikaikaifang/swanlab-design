@@ -54,13 +54,13 @@
 }
 
 .danger {
-  background-color: var(--sl-status-crashed-bg);
-  color: var(--sl-status-crashed-text);
-  border: 1px solid var(--sl-status-crashed-border);
+  background-color: var(--sl-interactive-danger-strong-surface);
+  color: var(--sl-interactive-danger-strong-foreground);
+  border: 1px solid var(--sl-interactive-danger-strong-border);
 }
 
 .danger:hover:not(:disabled) {
-  opacity: 0.9;
+  background-color: var(--sl-interactive-danger-strong-hover);
 }
 
 /* ── Sizes ── */

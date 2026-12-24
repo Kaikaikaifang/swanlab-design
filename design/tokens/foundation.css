@@ -139,9 +139,14 @@
   --sl-interactive-ghost-bg: transparent;
   --sl-interactive-ghost-text: #44403c;
   --sl-interactive-ghost-border: transparent;
-  --sl-interactive-danger-bg: #ef4444;
-  --sl-interactive-danger-text: #ffffff;
-  --sl-interactive-danger-border: #dc2626;
+  --sl-interactive-danger-strong-surface: #d32f2f;
+  --sl-interactive-danger-strong-hover: #b91c1c;
+  --sl-interactive-danger-strong-foreground: #fafafa;
+  --sl-interactive-danger-strong-text: #b91c1c;
+  --sl-interactive-danger-strong-border: #b91c1c;
+  --sl-interactive-danger-bg: #d32f2f;
+  --sl-interactive-danger-text: #fafafa;
+  --sl-interactive-danger-border: #b91c1c;
 
   /* ── Semantic — Accent ─────────────────────────────────── */
   --sl-accent-strong: oklch(0.637 0.13 92.64);
@@ -333,8 +338,10 @@
   --sl-interactive-secondary-text: #e7e5e4;
   --sl-interactive-secondary-border: #44403c;
   --sl-interactive-ghost-text: #e7e5e4;
-  --sl-interactive-danger-bg: #dc2626;
-  --sl-interactive-danger-border: #b91c1c;
+  --sl-interactive-danger-strong-hover: #dc2626;
+  --sl-interactive-danger-strong-text: #fca5a5;
+  --sl-interactive-danger-strong-border: #f87171;
+  --sl-interactive-danger-border: #f87171;
 
   /* Semantic — Accent */
   --sl-accent-strong: oklch(0.637 0.13 92.64);

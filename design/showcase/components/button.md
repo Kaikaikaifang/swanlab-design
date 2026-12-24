@@ -24,7 +24,7 @@ button/compare
 
 | | `@swanlab/ui` Button | raft-ui Button |
 |---|---|---|
-| 变体 | primary（中性）/ secondary / ghost / danger（crashed 色） | primary（在 Boring 下同为中性）/ default / ghost / warning / danger / on-frame |
+| 变体 | primary（中性）/ secondary / ghost / danger（strong 实心危险） | primary（在 Boring 下同为中性）/ default / ghost / warning / danger / on-frame |
 | 尺寸 | sm 28px、md 36px、lg 44px | md 32–34px、lg（触屏 44px）、xl（仅注册 / 登录表单）、三档图标尺寸 |
 | 链接按钮 | 无（是 `<button>`） | `render={<a href />}` |
 | 忙碌态 | 原生 `disabled`，焦点丢失 | `aria-disabled`，保持焦点与宽度，`loadingLabel` 命名 |
@@ -43,7 +43,7 @@ button/compare
 
 | Prop | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `variant` | `primary \| secondary \| ghost \| danger` | `primary` | 颜色说动作种类：中性主操作、描边次操作、无框取消、crashed 色的不可撤销 |
+| `variant` | `primary \| secondary \| ghost \| danger` | `primary` | 颜色说动作种类：中性主操作、描边次操作、无框取消、strong 实心危险动作（`interactive.danger.strong.*`） |
 | `size` | `sm \| md \| lg` | `md` | sm 28px、md 36px、lg 44px |
 | `loading` | `boolean` | `false` | 显示转圈并禁用；宽度不变 |
 | `icon` | `ReactNode` | — | 装饰图标，渲染在文字前，`aria-hidden` |
@@ -51,7 +51,7 @@ button/compare
 
 ## 状态
 
-悬停与按下只动底色与透明度；禁用是 50% 透明度；`loading` 时文字保留、前面换成转圈。主按钮是中性色——一个屏幕可以没有主按钮，也可以只有一个。
+悬停只动底色：primary 微调亮度，secondary / ghost 切换中性表面，danger 切到 `--sl-interactive-danger-strong-hover`（不使用透明度或 `/90` 混色）。禁用是 50% 透明度；`loading` 时文字保留、前面换成转圈。主按钮是中性色——一个屏幕可以没有主按钮，也可以只有一个。`danger` 不使用 `status.crashed` 的软底；后者只表达状态和提示。
 
 ## 无障碍
 

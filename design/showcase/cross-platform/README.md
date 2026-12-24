@@ -18,7 +18,7 @@ cross-platform/theme-parity
 |---|---|---|
 | `foundation.css` | 默认 `:root` + `[data-theme="dark"]` | `tokens:check` 拒绝手改漂移 |
 | `theme-boring.css` | Boring 默认、局部明暗岛、dark / boring-dark、raft-ui 别名 | 95 别名、5 宿主态、35 项对比 |
-| `theme.generated.ts` | `theme / themeDark / themeBoring / themeBoringDark`，RN 可直接读 | 521 色叶通过 normalize-colors |
+| `theme.generated.ts` | `theme / themeDark / themeBoring / themeBoringDark`，RN 可直接读 | 538 色叶通过 normalize-colors |
 
 RN 的 `themeBoring` 是默认 → Boring 的完整主题；`themeBoringDark` 是默认 → dark → Boring → Boring Dark 的完整主题，消费方不再手抄合并顺序。
 
